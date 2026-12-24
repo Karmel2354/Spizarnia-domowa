@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2c4a3e" />
-  <title>Spiżarnia Domowa – Skaner EAN bez AI</title>
+  <title>Spiżarnia Domowa – Skaner EAN + Paragon AI</title>
   <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
   <style>
     :root {
@@ -27,7 +27,7 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: calc(env(safe-area-inset-bottom) + 90px);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 92px);
     }
     header {
       background: var(--primary);
@@ -49,7 +49,7 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    input, select {
+    input, select, textarea {
       padding: 9px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -57,7 +57,7 @@
       background: #fff;
       color: var(--text);
     }
-    input[type="text"], input[type="number"], select { flex: 1; min-width: 120px; }
+    input[type="text"], input[type="number"], input[type="password"], select { flex: 1; min-width: 120px; }
     button {
       border: none;
       border-radius: 8px;
@@ -131,16 +131,17 @@
       padding: 16px;
     }
     .modal { background: #fff; border-radius: 14px; padding: 16px; width: 100%; max-width: 420px; }
-    video { width: 100%; max-height: 260px; border-radius: 8px; background: #111; margin-top: 8px; }
+    video, canvas { width: 100%; max-height: 260px; border-radius: 8px; background: #111; margin-top: 8px; }
   </style>
 </head>
 <body>
   <header>
     <h1>Spiżarnia Domowa</h1>
-    <p>Skaner kodów kreskowych (EAN) • Open Food Facts • Duplikaty • Strych</p>
+    <p>Skaner EAN • Paragon AI • Duplikaty • Strych i inne miejsca</p>
   </header>
 
   <main>
+    <!-- ZAKŁADKA 1: SPIŻARNIA -->
     <section id="tab-pantry">
       <div class="card">
         <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
@@ -151,7 +152,7 @@
         </div>
         <div class="row">
           <button class="warn" onclick="findDuplicates()">Szukaj duplikatów</button>
-          <button class="secondary" onclick="showTab('add')">+ Skanuj / Dodaj</button>
+          <button class="secondary" onclick="showTab('add')">+ Skanuj / Paragon AI</button>
           <button class="secondary" onclick="showTab('places')">Miejsca / Strych</button>
           <button class="secondary" onclick="exportJSON()">Kopia JSON</button>
         </div>
@@ -171,14 +172,15 @@
       </div>
     </section>
 
+    <!-- ZAKŁADKA 2: SKANER EAN / DODAJ / PARAGON AI -->
     <section id="tab-add" class="hidden">
       <div class="card">
-        <h3 style="margin-top:0;">Czytnik kodów kreskowych (bez AI)</h3>
-        <p class="item-meta">Skieruj kamerę na kod kreskowy produktu lub wpisz go ręcznie. Dane pobiera z <strong>Open Food Facts</strong> albo z Twojej lokalnej bazy.</p>
+        <h3 style="margin-top:0;">Czytnik kodów kreskowych (EAN)</h3>
+        <p class="item-meta">Skieruj kamerę na kod kreskowy lub wpisz go ręcznie. Sprawdza <strong>Open Food Facts</strong> oraz Twoją lokalną bazę.</p>
         <div class="row">
           <input type="text" id="eanInput" placeholder="Kod EAN, np. 5900120001053" />
           <button onclick="lookupEAN()">Sprawdź kod</button>
-          <button class="secondary" id="scanBtn" onclick="toggleBarcodeScanner()">Uruchom czytnik</button>
+          <button class="secondary camera-only" id="scanBtn" onclick="toggleBarcodeScanner()">Uruchom czytnik</button>
         </div>
         <video id="barcodeVideo" class="hidden" playsinline muted></video>
         <div id="eanStatus" class="item-meta" style="margin-top:8px;"></div>
@@ -198,22 +200,67 @@
           <select id="pLoc"></select>
           <button type="button" class="secondary" onclick="quickCreateLocation('pLoc')">+ Nowe miejsce</button>
         </div>
-        <button onclick="addProduct()" style="width:100%;">Zapisz w spiżarni</button>
+        <button onclick="addProduct()" style="width:100%;">Zapisz w wybranym miejscu</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Skaner paragonu AI (z kluczem API)</h3>
+        <p class="item-meta">Zrób zdjęcie paragonu, wybierz plik z urządzenia lub wklej tekst paragonu, a następnie wyślij do analizy AI.</p>
+        <div class="row" style="margin-bottom:8px;">
+          <button type="button" class="secondary camera-only" id="receiptCamBtn" onclick="toggleReceiptCamera()">Zrób zdjęcie paragonu</button>
+          <input type="file" id="receiptFile" accept="image/*" onchange="handleReceiptFile(event)" />
+        </div>
+        <video id="receiptVideo" class="hidden" autoplay playsinline muted></video>
+        <div id="receiptCamControls" class="row hidden" style="margin-top:8px;">
+          <button type="button" onclick="captureReceiptPhoto()">Zrób zdjęcie</button>
+          <button type="button" class="secondary" onclick="stopReceiptCamera()">Wyłącz kamerę</button>
+        </div>
+        <canvas id="receiptCanvas" class="hidden"></canvas>
+        <textarea id="receiptText" rows="3" placeholder="Opcjonalnie wklej tekst z paragonu, np.&#10;Makaron spaghetti 2 x 6.50&#10;Mleko UHT 6 x 3.69" style="width:100%; margin-top:8px;"></textarea>
+        <div class="row" style="margin-top:8px;">
+          <button type="button" onclick="analyzeReceiptWithAI()">Analizuj paragon przez AI</button>
+          <span id="aiStatus" class="item-meta"></span>
+        </div>
+        <div id="aiParsedList" style="margin-top:10px;"></div>
       </div>
     </section>
 
+    <!-- ZAKŁADKA 3: MIEJSCA -->
     <section id="tab-places" class="hidden">
       <div class="card">
         <h3 style="margin-top:0;">Dodaj miejsce (np. Strych, Piwnica, Półka)</h3>
         <div class="row">
-          <input type="text" id="newPlaceInput" placeholder="Nazwa miejsca" />
+          <input type="text" id="newPlaceInput" placeholder="Nazwa miejsca" onkeydown="if(event.key==='Enter') addPlaceFromInput()" />
           <button onclick="addPlaceFromInput()">Dodaj</button>
         </div>
         <div id="placesSummary" style="margin-top:12px;"></div>
       </div>
     </section>
+
+    <!-- ZAKŁADKA 4: USTAWIENIA -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0;">Tryb pracy</h3>
+        <label class="row" style="margin-bottom:10px;">
+          <input type="checkbox" id="pcModeToggle" onchange="togglePcMode()" />
+          <span><strong>Tryb PC (bez kamery)</strong> – ukrywa przyciski kamery na komputerze</span>
+        </label>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Klucz API dla skanera paragonu AI</h3>
+        <p class="item-meta">Przechowywany lokalnie w przeglądarce (<code>localStorage</code>) na tym urządzeniu.</p>
+        <div class="row">
+          <input type="password" id="apiKeyInput" placeholder="Wklej klucz Gemini API" />
+          <button onclick="saveApiKey()">Zapisz klucz</button>
+          <button class="danger" onclick="clearApiKey()">Usuń</button>
+        </div>
+        <div id="apiKeyStatus" class="item-meta" style="margin-top:6px;"></div>
+      </div>
+    </section>
   </main>
 
+  <!-- MODAL: PRZENIEŚ CZĘŚĆ ILOŚCI -->
   <div id="moveModal" class="modal-bg hidden">
     <div class="modal">
       <h3 style="margin-top:0;">Przenieś część ilości</h3>
@@ -238,8 +285,9 @@
 
   <nav class="tabs">
     <button id="btn-pantry" class="active" onclick="showTab('pantry')">Spiżarnia</button>
-    <button id="btn-add" onclick="showTab('add')">Skaner / Dodaj</button>
+    <button id="btn-add" onclick="showTab('add')">Skaner / AI</button>
     <button id="btn-places" onclick="showTab('places')">Miejsca</button>
+    <button id="btn-settings" onclick="showTab('settings')">Ustawienia</button>
   </nav>
 
   <script>
@@ -253,16 +301,23 @@
     let items = JSON.parse(localStorage.getItem("spizarnia_ean_items") || "null") || DEFAULT_ITEMS;
     let places = JSON.parse(localStorage.getItem("spizarnia_ean_places") || "null") || DEFAULT_PLACES;
     let eanCache = JSON.parse(localStorage.getItem("spizarnia_ean_cache") || "{}");
+    let pcMode = JSON.parse(localStorage.getItem("spizarnia_ean_pcmode") || "false");
+    let apiKey = localStorage.getItem("spizarnia_ean_apikey") || "";
+
     let movingItemId = null;
-    let scanning = false;
+    let scanningEan = false;
     let scanTimer = null;
-    let camStream = null;
+    let eanStream = null;
+    let receiptStream = null;
     let zxingReader = null;
+    let receiptBase64 = null;
+    let receiptMime = null;
 
     function save() {
       localStorage.setItem("spizarnia_ean_items", JSON.stringify(items));
       localStorage.setItem("spizarnia_ean_places", JSON.stringify(places));
       localStorage.setItem("spizarnia_ean_cache", JSON.stringify(eanCache));
+      localStorage.setItem("spizarnia_ean_pcmode", JSON.stringify(pcMode));
     }
 
     function normalize(str) {
@@ -313,14 +368,54 @@
     }
 
     function showTab(tab) {
-      if (tab !== "add") stopBarcodeScanner();
-      ["pantry", "add", "places"].forEach(t => {
+      if (tab !== "add") {
+        stopBarcodeScanner();
+        stopReceiptCamera();
+      }
+      ["pantry", "add", "places", "settings"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
         document.getElementById("btn-" + t).classList.toggle("active", t === tab);
       });
       syncPlaceSelects();
       if (tab === "pantry") renderPantry();
       if (tab === "places") renderPlaces();
+      if (tab === "settings") renderSettings();
+    }
+
+    function applyPcMode() {
+      document.querySelectorAll(".camera-only").forEach(el => {
+        el.classList.toggle("hidden", pcMode);
+      });
+      if (pcMode) {
+        stopBarcodeScanner();
+        stopReceiptCamera();
+      }
+    }
+
+    function togglePcMode() {
+      pcMode = document.getElementById("pcModeToggle").checked;
+      save();
+      applyPcMode();
+    }
+
+    function renderSettings() {
+      document.getElementById("pcModeToggle").checked = pcMode;
+      document.getElementById("apiKeyInput").value = apiKey;
+      document.getElementById("apiKeyStatus").textContent = apiKey
+        ? "Klucz API jest zapisany lokalnie na tym urządzeniu."
+        : "Brak zapisanego klucza API.";
+    }
+
+    function saveApiKey() {
+      apiKey = document.getElementById("apiKeyInput").value.trim();
+      localStorage.setItem("spizarnia_ean_apikey", apiKey);
+      renderSettings();
+    }
+
+    function clearApiKey() {
+      apiKey = "";
+      localStorage.removeItem("spizarnia_ean_apikey");
+      renderSettings();
     }
 
     function renderPantry() {
@@ -432,25 +527,26 @@
     }
 
     async function toggleBarcodeScanner() {
-      if (scanning) { stopBarcodeScanner(); return; }
+      if (scanningEan) { stopBarcodeScanner(); return; }
+      stopReceiptCamera();
       const video = document.getElementById("barcodeVideo");
       const status = document.getElementById("eanStatus");
       try {
-        camStream = await navigator.mediaDevices.getUserMedia({
+        eanStream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: "environment" } },
           audio: false
         });
-        video.srcObject = camStream;
+        video.srcObject = eanStream;
         video.classList.remove("hidden");
         await video.play();
-        scanning = true;
+        scanningEan = true;
         document.getElementById("scanBtn").textContent = "Zatrzymaj czytnik";
         status.textContent = "Czytnik aktywny – skieruj kamerę na kod kreskowy...";
 
         if ("BarcodeDetector" in window) {
           const detector = new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"] });
           scanTimer = setInterval(async () => {
-            if (!scanning || video.readyState < 2) return;
+            if (!scanningEan || video.readyState < 2) return;
             try {
               const codes = await detector.detect(video);
               if (codes && codes.length && codes[0].rawValue) {
@@ -461,7 +557,7 @@
         } else if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
           zxingReader = new window.ZXing.BrowserMultiFormatReader();
           zxingReader.decodeFromVideoElementContinuously(video, (result) => {
-            if (scanning && result && result.getText) {
+            if (scanningEan && result && result.getText) {
               onBarcodeDetected(result.getText().trim());
             }
           });
@@ -480,15 +576,15 @@
     }
 
     function stopBarcodeScanner() {
-      scanning = false;
+      scanningEan = false;
       if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
       if (zxingReader) {
         try { zxingReader.reset(); } catch (_) {}
         zxingReader = null;
       }
-      if (camStream) {
-        camStream.getTracks().forEach(t => t.stop());
-        camStream = null;
+      if (eanStream) {
+        eanStream.getTracks().forEach(t => t.stop());
+        eanStream = null;
       }
       document.getElementById("barcodeVideo").classList.add("hidden");
       document.getElementById("scanBtn").textContent = "Uruchom czytnik";
@@ -540,581 +636,122 @@
       showTab("pantry");
     }
 
-    function renderPlaces() {
-      syncPlaceSelects();
-      const map = {};
-      places.forEach(p => { map[p] = { count: 0, qty: 0, val: 0 }; });
-      items.forEach(i => {
-        if (!map[i.location]) map[i.location] = { count: 0, qty: 0, val: 0 };
-        map[i.location].count++;
-        map[i.location].qty += i.qty;
-        map[i.location].val += i.qty * (i.price || 0);
-      });
-      document.getElementById("placesSummary").innerHTML = Object.entries(map).map(([loc, s]) => `
-        <div class="item">
-          <div>
-            <div class="item-title">${loc}</div>
-            <div class="item-meta">Pozycji: ${s.count} • Ilość: ${s.qty.toFixed(1)} • Wartość: ${s.val.toFixed(2)} zł</div>
-          </div>
-          <button class="secondary" onclick="document.getElementById('locFilter').value='${loc.replace(/'/g, "\\'")}'; showTab('pantry');">Pokaż</button>
-        </div>
-      `).join("");
-    }
-
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify({ items, places, eanCache }, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "spizarnia_kopia.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    syncPlaceSelects();
-    renderPantry();
-  </script>
-</body>
-</html><!DOCTYPE html>
-<html lang="pl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#2c4a3e" />
-  <title>Spiżarnia Domowa – Skaner EAN bez AI</title>
-  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
-  <style>
-    :root {
-      --bg: #f4f7f5;
-      --card: #ffffff;
-      --primary: #2c4a3e;
-      --accent: #e8f0ec;
-      --text: #1f2924;
-      --muted: #5a6b62;
-      --border: #d0d8d3;
-      --warn-bg: #fdf3dc;
-      --warn-txt: #8a5a00;
-      --ok-bg: #e2f2e7;
-      --ok-txt: #1e6b3a;
-      --danger-bg: #fbe4e4;
-      --danger-txt: #9b1c1c;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: calc(env(safe-area-inset-bottom) + 90px);
-    }
-    header {
-      background: var(--primary);
-      color: #fff;
-      padding: 14px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    header h1 { margin: 0; font-size: 18px; }
-    header p { margin: 2px 0 0; font-size: 12px; opacity: 0.88; }
-    main { max-width: 960px; margin: 0 auto; padding: 12px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    input, select {
-      padding: 9px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      background: #fff;
-      color: var(--text);
-    }
-    input[type="text"], input[type="number"], select { flex: 1; min-width: 120px; }
-    button {
-      border: none;
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      background: var(--primary);
-      color: #fff;
-    }
-    button.secondary { background: var(--accent); color: var(--primary); border: 1px solid var(--border); }
-    button.warn { background: var(--warn-bg); color: var(--warn-txt); border: 1px solid #ecd59b; }
-    button.danger { background: var(--danger-bg); color: var(--danger-txt); }
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      background: var(--accent);
-      color: var(--primary);
-    }
-    .badge.ok { background: var(--ok-bg); color: var(--ok-txt); }
-    .badge.warn { background: var(--warn-bg); color: var(--warn-txt); }
-    .item {
-      border-bottom: 1px solid var(--border);
-      padding: 10px 0;
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .item:last-child { border-bottom: none; }
-    .item-title { font-weight: 700; font-size: 15px; }
-    .item-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .tabs {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #fff;
-      border-top: 1px solid var(--border);
-      display: flex;
-      z-index: 30;
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-    .tabs button {
-      flex: 1;
-      background: transparent;
-      color: var(--muted);
-      border-radius: 0;
-      padding: 12px 4px;
-      font-size: 12px;
-    }
-    .tabs button.active {
-      color: var(--primary);
-      border-top: 3px solid var(--primary);
-      background: var(--accent);
-    }
-    .hidden { display: none !important; }
-    .dup-box { border-left: 4px solid #d49b00; background: #fffdf5; padding: 10px; border-radius: 8px; margin-bottom: 8px; }
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      padding: 16px;
-    }
-    .modal { background: #fff; border-radius: 14px; padding: 16px; width: 100%; max-width: 420px; }
-    video { width: 100%; max-height: 260px; border-radius: 8px; background: #111; margin-top: 8px; }
-  </style>
-</head>
-<body>
-  <header>
-    <h1>Spiżarnia Domowa</h1>
-    <p>Skaner kodów kreskowych (EAN) • Open Food Facts • Duplikaty • Strych</p>
-  </header>
-
-  <main>
-    <section id="tab-pantry">
-      <div class="card">
-        <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
-          <input type="text" id="searchInput" placeholder="Szukaj produktu lub miejsca..." oninput="renderPantry()" />
-          <select id="locFilter" onchange="renderPantry()" style="max-width: 210px;">
-            <option value="">Wszystkie miejsca</option>
-          </select>
-        </div>
-        <div class="row">
-          <button class="warn" onclick="findDuplicates()">Szukaj duplikatów</button>
-          <button class="secondary" onclick="showTab('add')">+ Skanuj / Dodaj</button>
-          <button class="secondary" onclick="showTab('places')">Miejsca / Strych</button>
-          <button class="secondary" onclick="exportJSON()">Kopia JSON</button>
-        </div>
-      </div>
-
-      <div id="duplicatesCard" class="card hidden">
-        <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
-          <strong>Wykryte potencjalne duplikaty</strong>
-          <button class="secondary" onclick="document.getElementById('duplicatesCard').classList.add('hidden')">Zamknij</button>
-        </div>
-        <div id="duplicatesList"></div>
-      </div>
-
-      <div class="card">
-        <div id="pantryStats" class="item-meta" style="margin-bottom: 8px;"></div>
-        <div id="pantryList"></div>
-      </div>
-    </section>
-
-    <section id="tab-add" class="hidden">
-      <div class="card">
-        <h3 style="margin-top:0;">Czytnik kodów kreskowych (bez AI)</h3>
-        <p class="item-meta">Skieruj kamerę na kod kreskowy produktu lub wpisz go ręcznie. Dane pobiera z <strong>Open Food Facts</strong> albo z Twojej lokalnej bazy.</p>
-        <div class="row">
-          <input type="text" id="eanInput" placeholder="Kod EAN, np. 5900120001053" />
-          <button onclick="lookupEAN()">Sprawdź kod</button>
-          <button class="secondary" id="scanBtn" onclick="toggleBarcodeScanner()">Uruchom czytnik</button>
-        </div>
-        <video id="barcodeVideo" class="hidden" playsinline muted></video>
-        <div id="eanStatus" class="item-meta" style="margin-top:8px;"></div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-top:0;">Dodaj produkt</h3>
-        <div class="row" style="margin-bottom:8px;">
-          <input type="text" id="pName" placeholder="Nazwa produktu" />
-          <input type="text" id="pCategory" placeholder="Kategoria (np. Sypkie)" />
-        </div>
-        <div class="row" style="margin-bottom:8px;">
-          <input type="number" id="pQty" placeholder="Ilość" value="1" min="0.1" step="0.1" />
-          <input type="number" id="pPrice" placeholder="Cena jedn. (zł)" min="0" step="0.01" />
-        </div>
-        <div class="row" style="margin-bottom:8px;">
-          <select id="pLoc"></select>
-          <button type="button" class="secondary" onclick="quickCreateLocation('pLoc')">+ Nowe miejsce</button>
-        </div>
-        <button onclick="addProduct()" style="width:100%;">Zapisz w spiżarni</button>
-      </div>
-    </section>
-
-    <section id="tab-places" class="hidden">
-      <div class="card">
-        <h3 style="margin-top:0;">Dodaj miejsce (np. Strych, Piwnica, Półka)</h3>
-        <div class="row">
-          <input type="text" id="newPlaceInput" placeholder="Nazwa miejsca" />
-          <button onclick="addPlaceFromInput()">Dodaj</button>
-        </div>
-        <div id="placesSummary" style="margin-top:12px;"></div>
-      </div>
-    </section>
-  </main>
-
-  <div id="moveModal" class="modal-bg hidden">
-    <div class="modal">
-      <h3 style="margin-top:0;">Przenieś część ilości</h3>
-      <p id="moveInfo" class="item-meta"></p>
-      <div style="margin-bottom:10px;">
-        <label class="item-meta">Ile przenieść?</label>
-        <input type="number" id="moveQty" min="0.1" step="0.1" style="width:100%; margin-top:4px;" />
-      </div>
-      <div style="margin-bottom:12px;">
-        <label class="item-meta">Dokąd przenieść?</label>
-        <div class="row" style="margin-top:4px;">
-          <select id="moveTarget"></select>
-          <button type="button" class="secondary" onclick="quickCreateLocation('moveTarget')">+ Nowe</button>
-        </div>
-      </div>
-      <div class="row" style="justify-content:flex-end;">
-        <button class="secondary" onclick="closeMoveModal()">Anuluj</button>
-        <button onclick="confirmMove()">Przenieś</button>
-      </div>
-    </div>
-  </div>
-
-  <nav class="tabs">
-    <button id="btn-pantry" class="active" onclick="showTab('pantry')">Spiżarnia</button>
-    <button id="btn-add" onclick="showTab('add')">Skaner / Dodaj</button>
-    <button id="btn-places" onclick="showTab('places')">Miejsca</button>
-  </nav>
-
-  <script>
-    const DEFAULT_PLACES = ["Półka 1 (Górna)", "Półka 2 (Środkowa)", "Półka 3 (Dolna)", "Strych", "Piwnica", "Inne miejsce"];
-    const DEFAULT_ITEMS = [
-      { id: 1, name: "Makaron spaghetti", category: "Produkty sypkie", location: "Półka 2 (Środkowa)", qty: 4, price: 6.50, ean: "" },
-      { id: 2, name: "makaron spaghetti", category: "Produkty sypkie", location: "Strych", qty: 2, price: 5.99, ean: "" },
-      { id: 3, name: "Mleko UHT 3,2%", category: "Napoje", location: "Półka 3 (Dolna)", qty: 6, price: 3.69, ean: "" }
-    ];
-
-    let items = JSON.parse(localStorage.getItem("spizarnia_ean_items") || "null") || DEFAULT_ITEMS;
-    let places = JSON.parse(localStorage.getItem("spizarnia_ean_places") || "null") || DEFAULT_PLACES;
-    let eanCache = JSON.parse(localStorage.getItem("spizarnia_ean_cache") || "{}");
-    let movingItemId = null;
-    let scanning = false;
-    let scanTimer = null;
-    let camStream = null;
-    let zxingReader = null;
-
-    function save() {
-      localStorage.setItem("spizarnia_ean_items", JSON.stringify(items));
-      localStorage.setItem("spizarnia_ean_places", JSON.stringify(places));
-      localStorage.setItem("spizarnia_ean_cache", JSON.stringify(eanCache));
-    }
-
-    function normalize(str) {
-      return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
-    }
-
-    function ensurePlace(name) {
-      const clean = (name || "").trim();
-      if (!clean) return "";
-      const found = places.find(p => normalize(p) === normalize(clean));
-      if (found) return found;
-      places.push(clean);
-      save();
-      return clean;
-    }
-
-    function syncPlaceSelects(preferredId = null, selectedVal = null) {
-      places = [...new Set([...places, ...items.map(i => i.location).filter(Boolean)])];
-      ["pLoc", "moveTarget"].forEach(id => {
-        const el = document.getElementById(id);
-        const prev = el.value;
-        el.innerHTML = places.map(p => `<option value="${p}">${p}</option>`).join("");
-        if (places.includes(prev)) el.value = prev;
-      });
-      const flt = document.getElementById("locFilter");
-      const prevF = flt.value;
-      flt.innerHTML = '<option value="">Wszystkie miejsca</option>' + places.map(p => `<option value="${p}">${p}</option>`).join("");
-      if (places.includes(prevF)) flt.value = prevF;
-      if (preferredId && selectedVal && places.includes(selectedVal)) {
-        document.getElementById(preferredId).value = selectedVal;
-      }
-    }
-
-    function quickCreateLocation(selectId) {
-      const name = prompt("Wpisz nazwę nowego miejsca (np. Strych, Piwnica):");
-      if (!name || !name.trim()) return;
-      const saved = ensurePlace(name);
-      syncPlaceSelects(selectId, saved);
-    }
-
-    function addPlaceFromInput() {
-      const inp = document.getElementById("newPlaceInput");
-      if (!inp.value.trim()) return;
-      const saved = ensurePlace(inp.value);
-      inp.value = "";
-      syncPlaceSelects("pLoc", saved);
-      renderPlaces();
-    }
-
-    function showTab(tab) {
-      if (tab !== "add") stopBarcodeScanner();
-      ["pantry", "add", "places"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
-        document.getElementById("btn-" + t).classList.toggle("active", t === tab);
-      });
-      syncPlaceSelects();
-      if (tab === "pantry") renderPantry();
-      if (tab === "places") renderPlaces();
-    }
-
-    function renderPantry() {
-      syncPlaceSelects();
-      const q = normalize(document.getElementById("searchInput").value);
-      const locF = document.getElementById("locFilter").value;
-      const filtered = items.filter(i => (!q || normalize(i.name).includes(q) || normalize(i.location).includes(q)) && (!locF || i.location === locF));
-      const totalVal = filtered.reduce((s, i) => s + i.qty * (i.price || 0), 0);
-      document.getElementById("pantryStats").textContent = `Pozycji: ${filtered.length} • Wartość: ${totalVal.toFixed(2)} zł`;
-      const list = document.getElementById("pantryList");
-      list.innerHTML = filtered.length ? filtered.map(i => `
-        <div class="item">
-          <div>
-            <div class="item-title">${i.name}</div>
-            <div class="item-meta">
-              <span class="badge">${i.location}</span>
-              ${i.category ? `• ${i.category}` : ""}
-              • Ilość: <strong>${i.qty}</strong>
-              • Cena: ${(i.price || 0).toFixed(2)} zł
-              ${i.ean ? `• EAN: ${i.ean}` : ""}
-            </div>
-          </div>
-          <div class="row">
-            <button class="secondary" onclick="openMoveModal(${i.id})">Przenieś</button>
-            <button class="danger" onclick="deleteItem(${i.id})">Usuń</button>
-          </div>
-        </div>
-      `).join("") : '<p class="item-meta">Brak produktów.</p>';
-    }
-
-    function deleteItem(id) {
-      items = items.filter(i => i.id !== id);
-      save();
-      renderPantry();
-    }
-
-    function openMoveModal(id) {
-      const item = items.find(i => i.id === id);
-      if (!item) return;
-      movingItemId = id;
-      syncPlaceSelects();
-      document.getElementById("moveInfo").textContent = `${item.name} (obecnie: ${item.qty} w: ${item.location})`;
-      document.getElementById("moveQty").value = Math.min(1, item.qty);
-      document.getElementById("moveQty").max = item.qty;
-      document.getElementById("moveModal").classList.remove("hidden");
-    }
-
-    function closeMoveModal() {
-      document.getElementById("moveModal").classList.add("hidden");
-      movingItemId = null;
-    }
-
-    function confirmMove() {
-      const item = items.find(i => i.id === movingItemId);
-      if (!item) return;
-      const moveQty = parseFloat(document.getElementById("moveQty").value);
-      const target = document.getElementById("moveTarget").value;
-      if (!moveQty || moveQty <= 0 || moveQty > item.qty || target === item.location) return;
-      item.qty = Number((item.qty - moveQty).toFixed(2));
-      const existing = items.find(i => normalize(i.name) === normalize(item.name) && i.location === target);
-      if (existing) {
-        existing.qty = Number((existing.qty + moveQty).toFixed(2));
-      } else {
-        items.push({ id: Date.now(), name: item.name, category: item.category, location: target, qty: moveQty, price: item.price, ean: item.ean });
-      }
-      if (item.qty <= 0) items = items.filter(i => i.id !== item.id);
-      save();
-      closeMoveModal();
-      renderPantry();
-    }
-
-    function findDuplicates() {
-      const groups = {};
-      items.forEach(i => {
-        const key = normalize(i.name);
-        if (!groups[key]) groups[key] = [];
-        groups[key].push(i);
-      });
-      const dups = Object.values(groups).filter(g => g.length > 1);
-      const card = document.getElementById("duplicatesCard");
-      const list = document.getElementById("duplicatesList");
-      card.classList.remove("hidden");
-      if (!dups.length) {
-        list.innerHTML = '<span class="badge ok">Brak duplikatów.</span>';
-        return;
-      }
-      list.innerHTML = dups.map(g => {
-        const key = normalize(g[0].name);
-        const total = g.reduce((s, x) => s + x.qty, 0);
-        return `
-          <div class="dup-box">
-            <div><strong>${g[0].name}</strong> (${g.length} wpisy • razem ${total})</div>
-            <div class="item-meta">${g.map(x => `${x.location} (${x.qty})`).join(", ")}</div>
-            <button style="margin-top:6px;" onclick="mergeGroup('${key}')">Połącz w jeden wpis</button>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function mergeGroup(key) {
-      const g = items.filter(i => normalize(i.name) === key);
-      if (g.length < 2) return;
-      g[0].qty = Number(g.reduce((s, x) => s + x.qty, 0).toFixed(2));
-      const rem = new Set(g.slice(1).map(x => x.id));
-      items = items.filter(i => !rem.has(i.id));
-      save();
-      findDuplicates();
-      renderPantry();
-    }
-
-    async function toggleBarcodeScanner() {
-      if (scanning) { stopBarcodeScanner(); return; }
-      const video = document.getElementById("barcodeVideo");
-      const status = document.getElementById("eanStatus");
+    async function toggleReceiptCamera() {
+      if (receiptStream) { stopReceiptCamera(); return; }
+      stopBarcodeScanner();
       try {
-        camStream = await navigator.mediaDevices.getUserMedia({
+        receiptStream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: "environment" } },
           audio: false
         });
-        video.srcObject = camStream;
+        const video = document.getElementById("receiptVideo");
+        video.srcObject = receiptStream;
         video.classList.remove("hidden");
-        await video.play();
-        scanning = true;
-        document.getElementById("scanBtn").textContent = "Zatrzymaj czytnik";
-        status.textContent = "Czytnik aktywny – skieruj kamerę na kod kreskowy...";
-
-        if ("BarcodeDetector" in window) {
-          const detector = new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"] });
-          scanTimer = setInterval(async () => {
-            if (!scanning || video.readyState < 2) return;
-            try {
-              const codes = await detector.detect(video);
-              if (codes && codes.length && codes[0].rawValue) {
-                onBarcodeDetected(codes[0].rawValue.trim());
-              }
-            } catch (_) {}
-          }, 300);
-        } else if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
-          zxingReader = new window.ZXing.BrowserMultiFormatReader();
-          zxingReader.decodeFromVideoElementContinuously(video, (result) => {
-            if (scanning && result && result.getText) {
-              onBarcodeDetected(result.getText().trim());
-            }
-          });
-        } else {
-          status.innerHTML = '<span class="badge warn">Przeglądarka nie obsługuje automatycznego dekodowania – wpisz kod ręcznie.</span>';
-        }
+        document.getElementById("receiptCamControls").classList.remove("hidden");
       } catch (e) {
-        status.innerHTML = '<span class="badge warn">Brak dostępu do kamery lub brak HTTPS – wpisz kod ręcznie.</span>';
+        alert("Brak dostępu do kamery lub brak HTTPS. Możesz wybrać plik zdjęcia lub wpisać tekst paragonu.");
       }
     }
 
-    function onBarcodeDetected(code) {
-      stopBarcodeScanner();
-      document.getElementById("eanInput").value = code;
-      lookupEAN();
+    function stopReceiptCamera() {
+      if (receiptStream) {
+        receiptStream.getTracks().forEach(t => t.stop());
+        receiptStream = null;
+      }
+      document.getElementById("receiptVideo").classList.add("hidden");
+      document.getElementById("receiptCamControls").classList.add("hidden");
     }
 
-    function stopBarcodeScanner() {
-      scanning = false;
-      if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
-      if (zxingReader) {
-        try { zxingReader.reset(); } catch (_) {}
-        zxingReader = null;
-      }
-      if (camStream) {
-        camStream.getTracks().forEach(t => t.stop());
-        camStream = null;
-      }
-      document.getElementById("barcodeVideo").classList.add("hidden");
-      document.getElementById("scanBtn").textContent = "Uruchom czytnik";
+    function captureReceiptPhoto() {
+      const video = document.getElementById("receiptVideo");
+      const canvas = document.getElementById("receiptCanvas");
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      canvas.getContext("2d").drawImage(video, 0, 0);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+      receiptMime = "image/jpeg";
+      receiptBase64 = dataUrl.split(",")[1];
+      canvas.classList.remove("hidden");
+      stopReceiptCamera();
+      document.getElementById("aiStatus").textContent = "Zdjęcie paragonu zrobione.";
     }
 
-    async function lookupEAN() {
-      const ean = document.getElementById("eanInput").value.trim();
-      const status = document.getElementById("eanStatus");
-      if (!ean) return;
-      if (eanCache[ean]) {
-        document.getElementById("pName").value = eanCache[ean].name;
-        document.getElementById("pCategory").value = eanCache[ean].category || "";
-        status.innerHTML = `<span class="badge ok">Znaleziono w bazie lokalnej (${ean}): ${eanCache[ean].name}</span>`;
+    function handleReceiptFile(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        receiptMime = file.type || "image/jpeg";
+        receiptBase64 = String(reader.result).split(",")[1];
+        document.getElementById("aiStatus").textContent = `Wczytano plik: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function analyzeReceiptWithAI() {
+      const text = document.getElementById("receiptText").value.trim();
+      const status = document.getElementById("aiStatus");
+      if (!apiKey) {
+        status.innerHTML = '<span class="badge warn">Najpierw zapisz klucz API w zakładce Ustawienia.</span>';
         return;
       }
-      status.textContent = `Sprawdzam kod ${ean} w Open Food Facts...`;
+      if (!text && !receiptBase64) {
+        status.innerHTML = '<span class="badge warn">Zrób zdjęcie, wybierz plik albo wpisz tekst paragonu.</span>';
+        return;
+      }
+      status.textContent = "Analizuję paragon przez AI...";
+      const parts = [{
+        text: 'Wyodrębnij pozycje spożywcze z paragonu jako czysty JSON (tablica obiektów: [{"name":"...","qty":1,"price":0}]). Bez markdown.'
+      }];
+      if (text) parts.push({ text });
+      if (receiptBase64) {
+        parts.push({ inline_data: { mime_type: receiptMime, data: receiptBase64 } });
+      }
       try {
-        const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(ean)}.json`);
-        const data = await res.json();
-        if (data.status === 1 && data.product) {
-          const name = data.product.product_name_pl || data.product.product_name || "Produkt EAN";
-          const cat = (data.product.categories || "").split(",")[0] || "Inne";
-          document.getElementById("pName").value = name;
-          document.getElementById("pCategory").value = cat;
-          eanCache[ean] = { name, category: cat };
-          save();
-          status.innerHTML = `<span class="badge ok">Znaleziono w Open Food Facts: ${name}</span>`;
-        } else {
-          status.innerHTML = '<span class="badge warn">Brak w Open Food Facts – wpisz nazwę poniżej i zapisz (kod zapisze się lokalnie).</span>';
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts }] })
+          }
+        );
+        const data = await resp.json();
+        if (!resp.ok) {
+          status.innerHTML = `<span class="badge warn">Błąd API: ${data.error?.message || resp.status}</span>`;
+          return;
         }
-      } catch (e) {
-        status.innerHTML = '<span class="badge warn">Błąd pobierania z Open Food Facts – wpisz nazwę ręcznie.</span>';
+        const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const clean = raw.replace(/```json|```/g, "").trim();
+        const parsed = JSON.parse(clean);
+        status.innerHTML = `<span class="badge ok">Rozpoznano ${parsed.length} pozycji</span>`;
+        window._lastReceiptParsed = parsed;
+        document.getElementById("aiParsedList").innerHTML = parsed.map((p, idx) => `
+          <div class="item">
+            <div><strong>${p.name}</strong> • Ilość: ${p.qty || 1} • Cena: ${(p.price || 0).toFixed(2)} zł</div>
+            <button type="button" class="secondary" onclick="addParsedReceiptItem(${idx})">Dodaj do miejsca</button>
+          </div>
+        `).join("");
+      } catch (err) {
+        status.innerHTML = '<span class="badge warn">Nie udało się odczytać odpowiedzi AI.</span>';
       }
     }
 
-    function addProduct() {
-      const name = document.getElementById("pName").value.trim();
-      if (!name) return;
-      const category = document.getElementById("pCategory").value.trim() || "Inne";
-      const qty = parseFloat(document.getElementById("pQty").value) || 1;
-      const price = parseFloat(document.getElementById("pPrice").value) || 0;
-      const location = ensurePlace(document.getElementById("pLoc").value);
-      const ean = document.getElementById("eanInput").value.trim();
-      if (ean) eanCache[ean] = { name, category };
-      items.push({ id: Date.now(), name, category, location, qty, price, ean });
+    function addParsedReceiptItem(idx) {
+      const p = (window._lastReceiptParsed || [])[idx];
+      if (!p) return;
+      const loc = ensurePlace(document.getElementById("pLoc").value || places[0] || "Spiżarnia");
+      items.push({
+        id: Date.now() + idx,
+        name: p.name,
+        category: "Z paragonu",
+        location: loc,
+        qty: Number(p.qty) || 1,
+        price: Number(p.price) || 0,
+        ean: ""
+      });
       save();
-      document.getElementById("pName").value = "";
-      document.getElementById("eanInput").value = "";
-      showTab("pantry");
+      renderPantry();
     }
 
     function renderPlaces() {
@@ -1148,6 +785,7 @@
       URL.revokeObjectURL(url);
     }
 
+    applyPcMode();
     syncPlaceSelects();
     renderPantry();
   </script>
