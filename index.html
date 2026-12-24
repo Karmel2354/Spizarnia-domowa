@@ -137,11 +137,10 @@
 <body>
   <header>
     <h1>Spiżarnia Domowa</h1>
-    <p>Skaner EAN • Paragon AI • Duplikaty • Strych i inne miejsca</p>
+    <p>Skaner EAN • Paragon AI (gemini-3.5-flash-lite) • Duplikaty • Strych</p>
   </header>
 
   <main>
-    <!-- ZAKŁADKA 1: SPIŻARNIA -->
     <section id="tab-pantry">
       <div class="card">
         <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
@@ -172,7 +171,6 @@
       </div>
     </section>
 
-    <!-- ZAKŁADKA 2: SKANER EAN / DODAJ / PARAGON AI -->
     <section id="tab-add" class="hidden">
       <div class="card">
         <h3 style="margin-top:0;">Czytnik kodów kreskowych (EAN)</h3>
@@ -204,7 +202,7 @@
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0;">Skaner paragonu AI (z kluczem API)</h3>
+        <h3 style="margin-top:0;">Skaner paragonu AI (gemini-3.5-flash-lite)</h3>
         <p class="item-meta">Zrób zdjęcie paragonu, wybierz plik z urządzenia lub wklej tekst paragonu, a następnie wyślij do analizy AI.</p>
         <div class="row" style="margin-bottom:8px;">
           <button type="button" class="secondary camera-only" id="receiptCamBtn" onclick="toggleReceiptCamera()">Zrób zdjęcie paragonu</button>
@@ -225,7 +223,6 @@
       </div>
     </section>
 
-    <!-- ZAKŁADKA 3: MIEJSCA -->
     <section id="tab-places" class="hidden">
       <div class="card">
         <h3 style="margin-top:0;">Dodaj miejsce (np. Strych, Piwnica, Półka)</h3>
@@ -237,7 +234,6 @@
       </div>
     </section>
 
-    <!-- ZAKŁADKA 4: USTAWIENIA -->
     <section id="tab-settings" class="hidden">
       <div class="card">
         <h3 style="margin-top:0;">Tryb pracy</h3>
@@ -260,7 +256,6 @@
     </section>
   </main>
 
-  <!-- MODAL: PRZENIEŚ CZĘŚĆ ILOŚCI -->
   <div id="moveModal" class="modal-bg hidden">
     <div class="modal">
       <h3 style="margin-top:0;">Przenieś część ilości</h3>
@@ -291,6 +286,7 @@
   </nav>
 
   <script>
+    const AI_MODEL = "gemini-3.5-flash-lite";
     const DEFAULT_PLACES = ["Półka 1 (Górna)", "Półka 2 (Środkowa)", "Półka 3 (Dolna)", "Strych", "Piwnica", "Inne miejsce"];
     const DEFAULT_ITEMS = [
       { id: 1, name: "Makaron spaghetti", category: "Produkty sypkie", location: "Półka 2 (Środkowa)", qty: 4, price: 6.50, ean: "" },
@@ -402,7 +398,7 @@
       document.getElementById("pcModeToggle").checked = pcMode;
       document.getElementById("apiKeyInput").value = apiKey;
       document.getElementById("apiKeyStatus").textContent = apiKey
-        ? "Klucz API jest zapisany lokalnie na tym urządzeniu."
+        ? `Klucz API zapisany lokalnie (model: ${AI_MODEL}).`
         : "Brak zapisanego klucza API.";
     }
 
@@ -688,6 +684,16 @@
       reader.readAsDataURL(file);
     }
 
+    function extractTextFromResponse(data) {
+      if (data.candidates?.[0]?.content?.parts) {
+        return data.candidates[0].content.parts.map(p => p.text || "").join("");
+      }
+      if (Array.isArray(data.outputs)) {
+        return data.outputs.map(o => o.text || o.content || "").join("");
+      }
+      return data.text || "";
+    }
+
     async function analyzeReceiptWithAI() {
       const text = document.getElementById("receiptText").value.trim();
       const status = document.getElementById("aiStatus");
@@ -699,7 +705,7 @@
         status.innerHTML = '<span class="badge warn">Zrób zdjęcie, wybierz plik albo wpisz tekst paragonu.</span>';
         return;
       }
-      status.textContent = "Analizuję paragon przez AI...";
+      status.textContent = `Analizuję paragon przez ${AI_MODEL}...`;
       const parts = [{
         text: 'Wyodrębnij pozycje spożywcze z paragonu jako czysty JSON (tablica obiektów: [{"name":"...","qty":1,"price":0}]). Bez markdown.'
       }];
@@ -709,7 +715,7 @@
       }
       try {
         const resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -721,7 +727,7 @@
           status.innerHTML = `<span class="badge warn">Błąd API: ${data.error?.message || resp.status}</span>`;
           return;
         }
-        const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const raw = extractTextFromResponse(data);
         const clean = raw.replace(/```json|```/g, "").trim();
         const parsed = JSON.parse(clean);
         status.innerHTML = `<span class="badge ok">Rozpoznano ${parsed.length} pozycji</span>`;
