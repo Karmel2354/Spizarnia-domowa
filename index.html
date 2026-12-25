@@ -9,10 +9,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 <style>
-:root{--bg:#f3f1e9;--card:#fcfbf7;--moss:#2f4a36;--sage:#e7ebdd;--text:#232a22;--muted:#626a5c;--line:#d9d6c8;--clay:#8a4b22;--claybg:#f4e6d4}
+:root{--bg:#f3f1e9;--card:#fcfbf7;--moss:#2f4a36;--sage:#e7ebdd;--text:#232a22;--muted:#626a5c;--line:#d9d6c8;--clay:#8a4b22;--claybg:#f4e6d4;--wood:#b58a5a;--wood-light:#eee2d0}
 *{box-sizing:border-box;font-family:'Alegreya Sans',system-ui,sans-serif}
 body{margin:0;background:var(--bg);color:var(--text);font-size:16px;padding-bottom:calc(env(safe-area-inset-bottom) + 80px)}
-header{background:var(--moss);color:#fff;padding:14px 18px}
+header{background:var(--moss);color:#fff;padding:14px 18px;border-bottom:4px solid var(--wood)}
 h1,h2,h3{font-family:Alegreya,Georgia,serif;margin:0}
 h1{font-size:23px}h2{font-size:19px;color:var(--moss);margin:20px 2px 6px}h3{font-size:18px;margin-bottom:10px}
 main{max-width:720px;margin:auto;padding:12px}
@@ -37,11 +37,16 @@ button.warn{background:var(--claybg);color:var(--clay);border-color:var(--claybg
 .link{background:none;border:0;color:var(--moss);padding:6px 10px 0 0;text-decoration:underline;font-weight:500}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;background:none;border:0;border-top:3px solid transparent;border-radius:0;color:var(--muted);padding:13px 2px}
-nav button.active{color:var(--moss);border-top-color:var(--moss)}
+nav button.active{color:var(--moss);border-top-color:var(--wood)}
 .modal-bg{position:fixed;inset:0;background:#1c2a1fa0;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
-.modal{width:100%;max-width:400px}
+.modal{width:100%;max-width:440px;max-height:90vh;overflow:auto}
 video,canvas{width:100%;max-height:260px;border-radius:8px;margin-bottom:8px}
 .hidden{display:none!important}
+.place-block{border-left:4px solid var(--wood);padding-left:12px;margin:12px 0}
+.section-block{background:var(--wood-light);border-radius:8px;padding:10px;margin:8px 0}
+.section-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.section-row input{flex:1;min-width:120px}
+.section-tag{display:inline-block;background:var(--sage);border-radius:6px;padding:3px 8px;margin:2px 3px 2px 0}
 </style>
 </head>
 <body>
@@ -67,7 +72,7 @@ video,canvas{width:100%;max-height:260px;border-radius:8px;margin-bottom:8px}
     <div class="row"><input id="pName" placeholder="Nazwa produktu"><input id="pCat" placeholder="Kategoria"></div>
     <div class="row"><input id="pQty" type="number" min="0.1" step="0.1" value="1" aria-label="Ilość"><input id="pPrice" type="number" min="0" step="0.01" placeholder="Cena za sztukę (zł)"></div>
     <label class="row meta">Termin ważności <input id="pExp" type="date"></label>
-    <div class="row"><select id="pLoc"></select><button class="alt" onclick="newPlace('pLoc')">Nowe miejsce</button></div>
+    <div class="row"><select id="pLoc"></select><select id="pSection"></select><button class="alt" onclick="newPlace('pLoc','pSection')">Nowe miejsce</button></div>
     <button onclick="addProduct()">Zapisz produkt</button>
   </div>
   <div class="card">
@@ -84,7 +89,8 @@ video,canvas{width:100%;max-height:260px;border-radius:8px;margin-bottom:8px}
 <section id="tab-places" class="hidden">
   <div class="card">
     <h3>Miejsca i strefy</h3>
-    <div class="row"><input id="newName" placeholder="Miejsce, np. Półka 1"><input id="newZone" placeholder="Strefa, np. Lewo"><button onclick="addPlace()">Dodaj miejsce</button></div>
+    <div class="row"><input id="newName" placeholder="Miejsce, np. Lodówka"><button onclick="addPlace()">Dodaj miejsce</button></div>
+    <div class="row"><input id="newSection" placeholder="Pierwsza sekcja (opcjonalnie)"></div>
     <div id="places"></div>
   </div>
 </section>
@@ -99,11 +105,9 @@ video,canvas{width:100%;max-height:260px;border-radius:8px;margin-bottom:8px}
   <div class="card">
     <h3>Klucz API Gemini</h3>
     <div class="row"><input id="key" type="password" placeholder="Zapisywany tylko na tym urządzeniu" onchange="saveKey()"></div>
+    <p class="meta">Klucz jest przechowywany lokalnie w przeglądarce. Nie udostępniaj tej kopii aplikacji ani urządzenia osobom spoza rodziny.</p>
   </div>
-  <div class="card">
-    <label class="row"><input id="pc" type="checkbox" onchange="setPc(this.checked)"> Tryb PC (ukryj kamerę)</label>
-    <button class="alt" onclick="exportJSON()">Pobierz kopię JSON</button>
-  </div>
+  <div class="card"><button class="alt" onclick="exportJSON()">Pobierz kopię JSON</button></div>
 </section>
 </main>
 
@@ -111,7 +115,7 @@ video,canvas{width:100%;max-height:260px;border-radius:8px;margin-bottom:8px}
   <h3>Przenieś produkt</h3>
   <p id="moveInfo" class="meta"></p>
   <div class="row"><input id="moveQty" type="number" min="0.1" step="0.1" aria-label="Ile przenieść"></div>
-  <div class="row"><select id="moveTo"></select><button class="alt" onclick="newPlace('moveTo')">Nowe miejsce</button></div>
+  <div class="row"><select id="moveTo"></select><select id="moveSectionTo"></select><button class="alt" onclick="newPlace('moveTo','moveSectionTo')">Nowe miejsce</button></div>
   <button onclick="move()">Przenieś</button> <button class="alt" onclick="$('modal').classList.add('hidden')">Anuluj</button>
 </div></div>
 
@@ -129,264 +133,282 @@ const $ = id => document.getElementById(id);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(K+k)) ?? d; } catch { return d; } };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const norm = s => String(s||"").toLowerCase().replace(/ł/g,"l").normalize("NFD").replace(/[^a-z0-9]/g,"");
-const full = p => p.zone ? `${p.name} • ${p.zone}` : p.name;
-const toPlace = p => { if (typeof p === "string") { const [name, zone=""] = p.split(" • "); return {name, zone}; } return {name:p.name, zone:p.zone||""}; };
-const round = n => Math.round(n*100)/100;
+const full = p => p.name;
 const newId = () => Date.now()*1000 + Math.floor(Math.random()*1000);
+const asPlace = p => typeof p === "string" ? {name:p, sections:[]} : {name:p.name, sections:[...new Set([...(Array.isArray(p.sections)?p.sections:[]), ...(p.zone?[p.zone]:[])])]};
 
 let items = load("items", []);
-let places = load("places", ["Półka 1","Półka 2","Półka 3","Strych","Piwnica","Inne miejsce"]).map(toPlace);
-let eanCache = load("ean", {}), pc = load("pcmode", false), cloud = load("cloud", {endpoint:""});
+let places = load("places", ["Półka 1","Półka 2","Półka 3","Strych","Piwnica","Inne miejsce"]).map(asPlace);
+let eanCache = load("ean", {}), cloud = load("cloud", {endpoint:""});
 let apiKey = localStorage.getItem(K+"apikey") || "";
 let moving, stream, timer, reader, photo;
 
 function save() {
-  for (const [k,v] of Object.entries({items, places, ean:eanCache, pcmode:pc, cloud})) localStorage.setItem(K+k, JSON.stringify(v));
+  for (const [k,v] of Object.entries({items, places, ean:eanCache, cloud})) localStorage.setItem(K+k, JSON.stringify(v));
+}
+function placeLabel(p, section="") { return section ? `${p.name} • ${section}` : p.name; }
+function splitLocation(value) {
+  const [name, ...rest] = String(value||"").split(" • ");
+  return {name, section:rest.join(" • ")};
+}
+function getPlace(name) { return places.find(p => norm(p.name) === norm(name)); }
+function sectionsFor(name) { return getPlace(name)?.sections || []; }
+function fillSectionSelect(selectId, placeId, selected="") {
+  const el=$(selectId), place=getPlace($(placeId).value);
+  const sections=place?.sections || [];
+  el.innerHTML='<option value="">Bez sekcji</option>'+sections.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("");
+  if(sections.includes(selected)) el.value=selected;
 }
 function fillSelects() {
-  items.forEach(i => { if (i.location && !places.some(p => full(p) === i.location)) places.push(toPlace(i.location)); });
-  const opts = places.map(p => `<option value="${esc(full(p))}">${esc(full(p))}</option>`).join("");
-  for (const id of ["pLoc","moveTo","locFilter"]) {
-    const el = $(id), old = el.value;
-    el.innerHTML = (id === "locFilter" ? '<option value="">Wszystkie miejsca</option>' : "") + opts;
-    if (places.some(p => full(p) === old)) el.value = old;
+  items.forEach(i => {
+    const loc=splitLocation(i.location);
+    if(loc.name && !getPlace(loc.name)) places.push({name:loc.name,sections:loc.section?[loc.section]:[]});
+    else if(loc.section && getPlace(loc.name) && !sectionsFor(loc.name).includes(loc.section)) getPlace(loc.name).sections.push(loc.section);
+  });
+  const opts=places.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join("");
+  for(const id of ["pLoc","moveTo","locFilter"]) {
+    const el=$(id),old=el.value;
+    el.innerHTML=(id==="locFilter"?'<option value="">Wszystkie miejsca</option>':"")+opts;
+    if(places.some(p=>p.name===old))el.value=old;
   }
+  fillSectionSelect("pSection","pLoc");
+  fillSectionSelect("moveSectionTo","moveTo");
 }
 function showTab(t) {
   stopCamera();
-  for (const n of ["pantry","add","places","settings"]) {
-    $("tab-"+n).classList.toggle("hidden", n !== t);
-    $("btn-"+n).classList.toggle("active", n === t);
+  for(const n of ["pantry","add","places","settings"]) {
+    $("tab-"+n).classList.toggle("hidden",n!==t);
+    $("btn-"+n).classList.toggle("active",n===t);
   }
   render();
 }
-function render() { fillSelects(); renderPantry(); renderPlaces(); }
+function render(){fillSelects();renderPantry();renderPlaces();}
+$("pLoc").addEventListener("change",()=>fillSectionSelect("pSection","pLoc"));
+$("moveTo").addEventListener("change",()=>fillSectionSelect("moveSectionTo","moveTo"));
 
 function expiry(i) {
-  if (!i.exp) return "";
-  const days = Math.round((new Date(i.exp+"T00:00") - new Date().setHours(0,0,0,0)) / 864e5);
-  const date = i.exp.split("-").reverse().join(".");
-  return days < 0 ? `<span class="alert">Po terminie (${date})</span>` : days <= 14 ? `<span class="alert">Zużyj do ${date}</span>` : `Ważne do ${date}`;
+  if(!i.exp)return "";
+  const days=Math.round((new Date(i.exp+"T00:00")-new Date().setHours(0,0,0,0))/864e5);
+  const date=i.exp.split("-").reverse().join(".");
+  return days<0?`<span class="alert">Po terminie (${date})</span>`:days<=14?`<span class="alert">Zużyj do ${date}</span>`:`Ważne do ${date}`;
 }
 function renderPantry() {
-  const q = norm($("q").value), loc = $("locFilter").value;
-  const shown = items.filter(i => (!q || norm(i.name+i.location).includes(q)) && (!loc || i.location === loc));
-  const value = shown.reduce((s,i) => s + i.qty*(i.price||0), 0);
-  $("stats").textContent = `Pozycji: ${shown.length}, wartość: ${value.toFixed(2)} zł`;
-  const groups = {};
-  shown.sort((a,b) => (a.exp||"9").localeCompare(b.exp||"9")).forEach(i => (groups[i.location] ||= []).push(i));
-  $("list").innerHTML = Object.keys(groups).sort().map(g => `<h2>${esc(g)}</h2><div class="card">${groups[g].map(i => `
-    <div class="item">
-      <div>
-        <div class="name">${esc(i.name)}</div>
-        <div class="meta">${[esc(i.category), i.price ? i.price.toFixed(2)+" zł" : "", expiry(i), i.qty <= 0 ? '<span class="alert">Skończyło się</span>' : ""].filter(Boolean).join(", ")}</div>
-        <button class="link" onclick="openMove(${Number(i.id)})">Przenieś</button><button class="link" onclick="removeItem(${Number(i.id)})">Usuń</button>
-      </div>
-      <div class="qty"><button class="alt" aria-label="Mniej" onclick="change(${Number(i.id)},-1)">−</button><b>${Number(i.qty)}</b><button class="alt" aria-label="Więcej" onclick="change(${Number(i.id)},1)">+</button></div>
-    </div>`).join("")}</div>`).join("") || '<p class="meta">Nic tu nie ma. Dodaj produkt lub zmień filtr.</p>';
+  const q=norm($("q").value),loc=$("locFilter").value;
+  const shown=items.filter(i=>{const x=splitLocation(i.location);return (!q||norm(i.name+i.location+i.category).includes(q))&&(!loc||x.name===loc);});
+  const value=shown.reduce((s,i)=>s+i.qty*(i.price||0),0);
+  $("stats").textContent=`Pozycji: ${shown.length}, wartość: ${value.toFixed(2)} zł`;
+  const groups={};
+  shown.sort((a,b)=>(a.exp||"9").localeCompare(b.exp||"9")).forEach(i=>(groups[i.location]||=[]).push(i));
+  $("list").innerHTML=Object.keys(groups).sort().map(g=>`<h2>${esc(g)}</h2><div class="card">${groups[g].map(i=>`
+    <div class="item"><div><div class="name">${esc(i.name)}</div>
+    <div class="meta">${[esc(i.category),i.price?i.price.toFixed(2)+" zł":"",expiry(i),i.qty<=0?'<span class="alert">Skończyło się</span>':""].filter(Boolean).join(", ")}</div>
+    <button class="link" onclick="openMove(${Number(i.id)})">Przenieś</button><button class="link" onclick="removeItem(${Number(i.id)})">Usuń</button></div>
+    <div class="qty"><button class="alt" aria-label="Mniej" onclick="change(${Number(i.id)},-1)">−</button><b>${Number(i.qty)}</b><button class="alt" aria-label="Więcej" onclick="change(${Number(i.id)},1)">+</button></div></div>`).join("")}</div>`).join("")||'<p class="meta">Nic tu nie ma. Dodaj produkt lub zmień filtr.</p>';
 }
-function change(id, d) { const i = items.find(x => x.id === id); i.qty = Math.max(0, round(i.qty+d)); save(); renderPantry(); }
-function removeItem(id) {
-  const i = items.find(x => x.id === id);
-  if (!confirm(`Usunąć „${i.name}”?`)) return;
-  items = items.filter(x => x !== i); save(); renderPantry();
-}
+function change(id,d){const i=items.find(x=>x.id===id);i.qty=Math.max(0,Math.round((i.qty+d)*100)/100);save();renderPantry();}
+function removeItem(id){const i=items.find(x=>x.id===id);if(!confirm(`Usunąć „${i.name}”?`))return;items=items.filter(x=>x!==i);save();renderPantry();}
 
-function ensurePlace(name, zone) {
-  const p = {name:name.replace(/•/g,"").trim(), zone:(zone||"").replace(/•/g,"").trim()};
-  const found = places.find(x => norm(x.name) === norm(p.name) && norm(x.zone) === norm(p.zone));
-  if (!found) { places.push(p); save(); }
-  return full(found || p);
+function ensurePlace(name, initialSection="") {
+  name=String(name||"").trim().replace(/•/g,"");
+  if(!name)return "";
+  let p=getPlace(name);
+  if(!p){p={name,sections:[]};places.push(p);}
+  const section=String(initialSection||"").trim().replace(/•/g,"");
+  if(section&&!p.sections.some(s=>norm(s)===norm(section)))p.sections.push(section);
+  save();return p.name;
 }
-function newPlace(sel) {
-  const name = prompt("Nazwa miejsca:");
-  if (!name?.trim()) return;
-  const value = ensurePlace(name, prompt("Strefa (opcjonalnie):"));
-  fillSelects(); $(sel).value = value;
+function newPlace(placeSelectId,sectionSelectId) {
+  const name=prompt("Nazwa miejsca:");
+  if(!name?.trim())return;
+  const section=prompt("Sekcja (opcjonalnie):")||"";
+  const value=ensurePlace(name,section);
+  fillSelects();$(placeSelectId).value=value;fillSectionSelect(sectionSelectId,placeSelectId,section);
 }
 function addPlace() {
-  if (!$("newName").value.trim()) return;
-  ensurePlace($("newName").value, $("newZone").value);
-  $("newName").value = $("newZone").value = ""; render();
+  const name=$("newName").value.trim();if(!name)return;
+  ensurePlace(name,$("newSection").value);
+  $("newName").value=$("newSection").value="";
+  render();
 }
 function renderPlaces() {
-  $("places").innerHTML = places.map((p,n) => `<div class="item"><div><div class="name">${esc(full(p))}</div><div class="meta">Pozycji: ${items.filter(i => i.location === full(p)).length}</div></div><div><button class="alt" onclick="editPlace(${n})">Edytuj</button> <button class="warn" onclick="deletePlace(${n})">Usuń</button></div></div>`).join("");
+  $("places").innerHTML=places.map((p,n)=>`<div class="place-block">
+    <div class="item"><div><div class="name">${esc(p.name)}</div><div class="meta">Pozycji: ${items.filter(i=>splitLocation(i.location).name===p.name).length}</div></div>
+    <div><button class="alt" onclick="editPlace(${n})">Edytuj</button> <button class="warn" onclick="deletePlace(${n})">Usuń</button></div></div>
+    <div class="section-block"><strong>Sekcje</strong>
+    ${p.sections.map((s,j)=>`<div class="section-row"><span class="section-tag">${esc(s)}</span><button class="link" onclick="editSection(${n},${j})">Zmień</button><button class="link" onclick="deleteSection(${n},${j})">Usuń</button></div>`).join("")||'<div class="meta">Brak sekcji.</div>'}
+    <div class="section-row"><input id="sec-${n}" placeholder="Nowa sekcja"><button class="alt" onclick="addSection(${n})">Dodaj sekcję</button></div></div></div>`).join("");
 }
 function editPlace(n) {
-  const p = places[n], old = full(p);
-  const name = prompt("Nazwa miejsca:", p.name);
-  if (!name?.trim()) return;
-  const zone = prompt("Strefa:", p.zone);
-  if (zone === null) return;
-  p.name = name.trim(); p.zone = zone.trim();
-  items.forEach(i => { if (i.location === old) i.location = full(p); });
-  save(); render();
+  const p=places[n],old=p.name,name=prompt("Nazwa miejsca:",p.name);
+  if(!name?.trim())return;
+  p.name=name.trim().replace(/•/g,"");
+  items.forEach(i=>{const x=splitLocation(i.location);if(x.name===old)i.location=placeLabel(p,x.section);});
+  save();render();
 }
 function deletePlace(n) {
-  if (items.some(i => i.location === full(places[n]))) return alert("Najpierw przenieś produkty z tego miejsca.");
-  if (!confirm("Usunąć to miejsce?")) return;
-  places.splice(n,1); save(); render();
+  const p=places[n];if(items.some(i=>splitLocation(i.location).name===p.name))return alert("Najpierw przenieś produkty z tego miejsca.");
+  if(!confirm("Usunąć to miejsce i jego sekcje?"))return;
+  places.splice(n,1);save();render();
+}
+function addSection(n) {
+  const p=places[n],input=$(`sec-${n}`),name=input.value.trim();
+  if(!name)return;
+  if(p.sections.some(s=>norm(s)===norm(name)))return alert("Taka sekcja już istnieje.");
+  p.sections.push(name);input.value="";save();render();
+}
+function editSection(n,j) {
+  const p=places[n],old=p.sections[j],name=prompt("Nazwa sekcji:",old);
+  if(!name?.trim())return;
+  const next=name.trim().replace(/•/g,"");
+  if(p.sections.some((s,k)=>k!==j&&norm(s)===norm(next)))return alert("Taka sekcja już istnieje.");
+  p.sections[j]=next;
+  items.forEach(i=>{const x=splitLocation(i.location);if(x.name===p.name&&x.section===old)i.location=placeLabel(p,next);});
+  save();render();
+}
+function deleteSection(n,j) {
+  const p=places[n],section=p.sections[j];
+  if(items.some(i=>{const x=splitLocation(i.location);return x.name===p.name&&x.section===section;}))return alert("Najpierw przenieś produkty z tej sekcji.");
+  if(!confirm(`Usunąć sekcję „${section}”?`))return;
+  p.sections.splice(j,1);save();render();
 }
 
 function openMove(id) {
-  moving = items.find(i => i.id === id);
-  $("moveInfo").textContent = `${moving.name}: ${moving.qty} w ${moving.location}`;
-  $("moveQty").value = Math.min(1, moving.qty);
+  moving=items.find(i=>i.id===id);
+  $("moveInfo").textContent=`${moving.name}: ${moving.qty} w ${moving.location}`;
+  $("moveQty").value=Math.min(1,moving.qty);
+  const x=splitLocation(moving.location);
+  fillSelects();$("moveTo").value=x.name;fillSectionSelect("moveSectionTo","moveTo",x.section);
   $("modal").classList.remove("hidden");
 }
 function move() {
-  const n = Number($("moveQty").value), to = $("moveTo").value;
-  if (!(n > 0 && n <= moving.qty) || to === moving.location) return alert("Sprawdź ilość i miejsce docelowe.");
-  const same = items.find(i => norm(i.name) === norm(moving.name) && i.location === to && (i.exp||"") === (moving.exp||""));
-  if (same) same.qty = round(same.qty+n); else items.push({...moving, id:newId(), qty:n, location:to});
-  moving.qty = round(moving.qty-n);
-  if (moving.qty <= 0) items = items.filter(i => i !== moving);
-  save(); $("modal").classList.add("hidden"); renderPantry();
+  const n=Number($("moveQty").value),to=placeLabel(getPlace($("moveTo").value)||{name:$("moveTo").value},$("moveSectionTo").value);
+  if(!(n>0&&n<=moving.qty)||to===moving.location)return alert("Sprawdź ilość i miejsce docelowe.");
+  const same=items.find(i=>i!==moving&&norm(i.name)===norm(moving.name)&&i.location===to&&(i.exp||"")===(moving.exp||""));
+  if(same)same.qty=Math.round((same.qty+n)*100)/100;else items.push({...moving,id:newId(),qty:n,location:to});
+  moving.qty=Math.round((moving.qty-n)*100)/100;
+  if(moving.qty<=0)items=items.filter(i=>i!==moving);
+  save();$("modal").classList.add("hidden");renderPantry();
 }
-
 function findDuplicates() {
-  const g = {};
-  items.forEach(i => (g[norm(i.name)] ||= []).push(i));
-  const d = Object.entries(g).filter(([,a]) => a.length > 1);
+  const g={};items.forEach(i=>(g[norm(i.name)]||=[]).push(i));
+  const d=Object.entries(g).filter(([,a])=>a.length>1);
   $("dups").classList.remove("hidden");
-  $("dups").innerHTML = (d.map(([k,a]) => `<div class="item"><div><div class="name">${esc(a[0].name)}</div><div class="meta">${a.map(x => `${esc(x.location)}: ${Number(x.qty)}`).join(", ")}</div></div><button class="alt" onclick="merge('${k}')">Połącz</button></div>`).join("") || "Brak duplikatów.") + `<button class="link" onclick="$('dups').classList.add('hidden')">Zamknij</button>`;
+  $("dups").innerHTML=(d.map(([k,a])=>`<div class="item"><div><div class="name">${esc(a[0].name)}</div><div class="meta">${a.map(x=>`${esc(x.location)}: ${Number(x.qty)}`).join(", ")}</div></div><button class="alt" onclick="merge('${k}')">Połącz</button></div>`).join("")||"Brak duplikatów.")+`<button class="link" onclick="$('dups').classList.add('hidden')">Zamknij</button>`;
 }
-// Łączy tylko wpisy z tego samego miejsca i z tym samym terminem
 function merge(key) {
-  const seen = {}, before = items.length;
-  items = items.filter(i => {
-    if (norm(i.name) !== key) return true;
-    const k = i.location + "|" + (i.exp||"");
-    if (!seen[k]) return seen[k] = i;
-    seen[k].qty = round(seen[k].qty + i.qty); return false;
-  });
-  if (before === items.length) alert("Te wpisy mają różne miejsca lub terminy. Użyj „Przenieś”.");
-  save(); renderPantry(); findDuplicates();
+  const seen={},before=items.length;
+  items=items.filter(i=>{if(norm(i.name)!==key)return true;const k=i.location+"|"+(i.exp||"");if(!seen[k])return seen[k]=i;seen[k].qty=Math.round((seen[k].qty+i.qty)*100)/100;return false;});
+  if(before===items.length)alert("Te wpisy mają różne miejsca lub terminy. Użyj „Przenieś”.");
+  save();renderPantry();findDuplicates();
 }
 
 function stopCamera() {
-  clearInterval(timer); reader?.reset(); reader = null;
-  stream?.getTracks().forEach(t => t.stop()); stream = null;
-  for (const id of ["eanVideo","rVideo","snap"]) $(id).classList.add("hidden");
+  clearInterval(timer);reader?.reset();reader=null;
+  stream?.getTracks().forEach(t=>t.stop());stream=null;
+  for(const id of ["eanVideo","rVideo","snap"])$(id).classList.add("hidden");
 }
 async function openCamera(id) {
   stopCamera();
-  stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
-  const v = $(id); v.srcObject = stream; v.classList.remove("hidden"); await v.play();
-  return v;
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+  const v=$(id);v.srcObject=stream;v.classList.remove("hidden");await v.play();return v;
 }
 async function scan() {
-  if (stream) return stopCamera();
+  if(stream)return stopCamera();
   try {
-    const v = await openCamera("eanVideo");
-    const found = code => { stopCamera(); $("ean").value = code; lookupEAN(); };
-    if ("BarcodeDetector" in window) {
-      const det = new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});
-      timer = setInterval(async () => { const c = await det.detect(v).catch(()=>[]); if (c[0] && stream) found(c[0].rawValue); }, 300);
+    const v=await openCamera("eanVideo");
+    const found=code=>{stopCamera();$("ean").value=code;lookupEAN();};
+    if("BarcodeDetector"in window) {
+      const det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});
+      timer=setInterval(async()=>{const c=await det.detect(v).catch(()=>[]);if(c[0]&&stream)found(c[0].rawValue);},300);
     } else {
-      reader = new ZXing.BrowserMultiFormatReader();
-      reader.decodeFromVideoElementContinuously(v, r => { if (r && stream) found(r.getText()); });
+      reader=new ZXing.BrowserMultiFormatReader();
+      reader.decodeFromVideoElementContinuously(v,r=>{if(r&&stream)found(r.getText());});
     }
-  } catch { $("eanStatus").textContent = "Nie udało się uruchomić skanera. Wpisz kod ręcznie."; }
+  } catch {$("eanStatus").textContent="Nie udało się uruchomić skanera. Wpisz kod ręcznie.";}
 }
 async function lookupEAN() {
-  const code = $("ean").value.trim();
-  if (!code) return;
-  let p = eanCache[code];
-  $("eanStatus").textContent = "Szukam…";
-  if (!p) try {
-    const d = await (await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`)).json();
-    if (d.product) p = {name:d.product.product_name_pl || d.product.product_name, category:(d.product.categories||"").split(",")[0]};
-  } catch {}
-  $("pName").value = p?.name || ""; $("pCat").value = p?.category || "";
-  $("eanStatus").textContent = p?.name ? `Znaleziono: ${p.name}` : "Nie znaleziono. Wpisz nazwę ręcznie.";
+  const code=$("ean").value.trim();if(!code)return;
+  let p=eanCache[code];$("eanStatus").textContent="Szukam…";
+  if(!p)try {
+    const d=await(await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`)).json();
+    if(d.product)p={name:d.product.product_name_pl||d.product.product_name,category:(d.product.categories||"").split(",")[0]};
+  }catch{}
+  $("pName").value=p?.name||"";$("pCat").value=p?.category||"";
+  $("eanStatus").textContent=p?.name?`Znaleziono: ${p.name}`:"Nie znaleziono. Wpisz nazwę ręcznie.";
 }
 function addProduct() {
-  const name = $("pName").value.trim();
-  if (!name) return alert("Wpisz nazwę produktu.");
-  const category = $("pCat").value.trim() || "Inne", ean = $("ean").value.trim();
-  if (ean) eanCache[ean] = {name, category};
-  items.push({id:newId(), name, category, ean, location:$("pLoc").value || "Inne miejsce", qty:Number($("pQty").value) || 1, price:Number($("pPrice").value) || 0, exp:$("pExp").value});
-  save();
-  for (const id of ["pName","pCat","pPrice","pExp","ean"]) $(id).value = "";
-  $("pQty").value = 1; showTab("pantry");
+  const name=$("pName").value.trim();if(!name)return alert("Wpisz nazwę produktu.");
+  const category=$("pCat").value.trim()||"Inne",ean=$("ean").value.trim();
+  if(ean)eanCache[ean]={name,category};
+  const location=placeLabel(getPlace($("pLoc").value)||{name:$("pLoc").value||"Inne miejsce"},$("pSection").value);
+  items.push({id:newId(),name,category,ean,location,qty:Number($("pQty").value)||1,price:Number($("pPrice").value)||0,exp:$("pExp").value});
+  save();for(const id of ["pName","pCat","pPrice","pExp","ean"])$(id).value="";
+  $("pQty").value=1;showTab("pantry");
 }
 
 async function receiptCam() {
-  if (stream) return stopCamera();
-  try { await openCamera("rVideo"); $("snap").classList.remove("hidden"); }
-  catch { alert("Brak dostępu do kamery."); }
+  if(stream)return stopCamera();
+  try{await openCamera("rVideo");$("snap").classList.remove("hidden");}catch{alert("Brak dostępu do kamery.");}
 }
 function snapPhoto() {
-  const v = $("rVideo"), c = document.createElement("canvas");
-  c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v,0,0);
-  photo = {mime_type:"image/jpeg", data:c.toDataURL("image/jpeg",.85).split(",")[1]};
-  stopCamera(); $("aiStatus").textContent = "Zdjęcie gotowe.";
+  const v=$("rVideo"),c=document.createElement("canvas");
+  c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
+  photo={mime_type:"image/jpeg",data:c.toDataURL("image/jpeg",.85).split(",")[1]};
+  stopCamera();$("aiStatus").textContent="Zdjęcie gotowe.";
 }
 function pickFile(input) {
-  const f = input.files[0];
-  if (!f) return;
-  const r = new FileReader();
-  r.onload = () => { photo = {mime_type:f.type, data:r.result.split(",")[1]}; $("aiStatus").textContent = "Wczytano: " + f.name; };
-  r.readAsDataURL(f);
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{photo={mime_type:f.type,data:r.result.split(",")[1]};$("aiStatus").textContent="Wczytano: "+f.name;};r.readAsDataURL(f);
 }
 async function analyze() {
-  const text = $("rText").value.trim(), status = $("aiStatus");
-  if (!apiKey) return status.textContent = "Najpierw wpisz klucz API w Opcjach.";
-  if (!photo && !text) return status.textContent = "Dodaj zdjęcie lub tekst paragonu.";
-  status.textContent = "Czytam paragon…";
-  const parts = [{text:`Wypisz produkty spożywcze z paragonu jako tablicę JSON [{"name":"","qty":1,"price":0,"category":""}], price to cena za sztukę. ${text}`}];
-  if (photo) parts.push({inline_data:photo});
+  const text=$("rText").value.trim(),status=$("aiStatus");
+  if(!apiKey)return status.textContent="Najpierw wpisz klucz API w Opcjach.";
+  if(!photo&&!text)return status.textContent="Dodaj zdjęcie lub tekst paragonu.";
+  status.textContent="Czytam paragon…";
+  const parts=[{text:`Odczytaj paragon i zwróć wyłącznie tablicę JSON obiektów o polach name, qty, price, category. qty ma być liczbą, price to cena za sztukę. Nie dodawaj tekstu poza JSON. Treść paragonu: ${text}`}];
+  if(photo)parts.push({inline_data:{mime_type:photo.mime_type,data:photo.data}});
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {method:"POST", headers:{"Content-Type":"application/json","x-goog-api-key":apiKey}, body:JSON.stringify({contents:[{parts}], generationConfig:{responseMimeType:"application/json"}})});
-    if (!res.ok) throw new Error(res.status);
-    const found = JSON.parse((await res.json()).candidates[0].content.parts.map(p => p.text||"").join(""));
-    const location = $("pLoc").value || "Inne miejsce";
-    if (!found.length) return status.textContent = "Nie znaleziono produktów.";
-    if (!confirm(`Dodać do: ${location}?\n\n` + found.map(p => `${p.name} × ${p.qty||1}`).join("\n"))) return status.textContent = "Anulowano.";
-    found.forEach(p => items.push({id:newId(), name:String(p.name||"Produkt"), category:String(p.category||"Inne"), location, qty:Number(p.qty)||1, price:Number(p.price)||0, ean:""}));
-    save(); photo = null; $("rText").value = "";
-    status.textContent = `Dodano pozycji: ${found.length}`;
-  } catch (e) { status.textContent = "Nie udało się odczytać paragonu. Sprawdź klucz i zdjęcie."; }
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{
+      method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":apiKey},
+      body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:"application/json",temperature:0.1}})
+    });
+    const payload=await res.json();
+    if(!res.ok)throw new Error(payload?.error?.message||`Błąd API ${res.status}`);
+    const raw=payload?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("");
+    if(!raw)throw new Error("Model nie zwrócił treści. Sprawdź, czy odpowiedź nie została zablokowana.");
+    const found=JSON.parse(raw);
+    if(!Array.isArray(found))throw new Error("Odpowiedź modelu nie jest tablicą produktów.");
+    const location=placeLabel(getPlace($("pLoc").value)||{name:$("pLoc").value||"Inne miejsce"},$("pSection").value);
+    if(!found.length)return status.textContent="Nie znaleziono produktów.";
+    if(!confirm(`Dodać do: ${location}?\n\n`+found.map(p=>`${p.name} × ${p.qty||1}`).join("\n")))return status.textContent="Anulowano.";
+    found.forEach(p=>items.push({id:newId(),name:String(p.name||"Produkt"),category:String(p.category||"Inne"),location,qty:Number(p.qty)||1,price:Number(p.price)||0,ean:""}));
+    save();photo=null;$("rText").value="";status.textContent=`Dodano pozycji: ${found.length}`;
+  }catch(e){status.textContent=`Nie udało się odczytać paragonu: ${e.message}`;}
 }
 
-function saveCloud() { cloud = {endpoint:$("endpoint").value.trim()}; save(); }
-function saveKey() { apiKey = $("key").value.trim(); localStorage.setItem(K+"apikey", apiKey); }
+function saveCloud(){cloud={endpoint:$("endpoint").value.trim()};save();}
+function saveKey(){apiKey=$("key").value.trim();localStorage.setItem(K+"apikey",apiKey);}
 async function push() {
-  const s = $("cloudStatus");
-  if (!cloud.endpoint) return s.textContent = "Najpierw wpisz adres chmury.";
-  if (!confirm("Zastąpić dane w chmurze danymi z tego urządzenia?")) return;
-  try {
-    const r = await fetch(cloud.endpoint, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({items, places, eanCache})});
-    s.textContent = r.ok ? "Wysłano." : "Błąd wysyłania: " + r.status;
-  } catch { s.textContent = "Brak połączenia z chmurą."; }
+  const s=$("cloudStatus");if(!cloud.endpoint)return s.textContent="Najpierw wpisz adres chmury.";
+  if(!confirm("Zastąpić dane w chmurze danymi z tego urządzenia?"))return;
+  try{const r=await fetch(cloud.endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({items,places,eanCache})});s.textContent=r.ok?"Wysłano.":"Błąd wysyłania: "+r.status;}
+  catch{s.textContent="Brak połączenia z chmurą.";}
 }
 async function pull() {
-  const s = $("cloudStatus");
-  if (!cloud.endpoint) return s.textContent = "Najpierw wpisz adres chmury.";
-  if (!confirm("Zastąpić dane na tym urządzeniu danymi z chmury?")) return;
-  try {
-    const d = await (await fetch(cloud.endpoint)).json();
-    if (!Array.isArray(d.items)) throw 0;
-    items = d.items;
-    if (Array.isArray(d.places)) places = d.places.map(toPlace);
-    eanCache = d.eanCache || eanCache;
-    save(); render(); s.textContent = "Pobrano.";
-  } catch { s.textContent = "Nie udało się pobrać danych."; }
+  const s=$("cloudStatus");if(!cloud.endpoint)return s.textContent="Najpierw wpisz adres chmury.";
+  if(!confirm("Zastąpić dane na tym urządzeniu danymi z chmury?"))return;
+  try{const d=await(await fetch(cloud.endpoint)).json();if(!Array.isArray(d.items))throw new Error();
+    items=d.items; if(Array.isArray(d.places))places=d.places.map(asPlace);
+    eanCache=d.eanCache||eanCache;save();render();s.textContent="Pobrano.";
+  }catch{s.textContent="Nie udało się pobrać danych.";}
 }
 function exportJSON() {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({items, places, eanCache}, null, 2)], {type:"application/json"}));
-  a.download = `spizarnia-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({items,places,eanCache},null,2)],{type:"application/json"}));
+  a.download=`spizarnia-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);
 }
-function setPc(on) {
-  pc = on; save(); if (on) stopCamera();
-  document.querySelectorAll(".cam").forEach(e => e.classList.toggle("hidden", on));
-}
-
-$("pc").checked = pc; $("key").value = apiKey; $("endpoint").value = cloud.endpoint;
-setPc(pc); render();
+$("key").value=apiKey;$("endpoint").value=cloud.endpoint;
+render();
 </script>
 </body>
 </html>
