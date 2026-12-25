@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2c4a3e" />
-  <title>Spiżarnia Domowa – Skaner EAN + Paragon AI</title>
+  <link rel="manifest" href="./manifest.json" />
+  <title>Spiżarnia Domowa – PWA i Chmura</title>
   <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
   <style>
     :root {
@@ -57,7 +58,7 @@
       background: #fff;
       color: var(--text);
     }
-    input[type="text"], input[type="number"], input[type="password"], select { flex: 1; min-width: 120px; }
+    input[type="text"], input[type="number"], input[type="password"], input[type="url"], select { flex: 1; min-width: 120px; }
     button {
       border: none;
       border-radius: 8px;
@@ -137,7 +138,7 @@
 <body>
   <header>
     <h1>Spiżarnia Domowa</h1>
-    <p>Skaner EAN • Paragon AI (gemini-3.5-flash-lite) • Duplikaty • Strych</p>
+    <p>PWA • Skaner EAN • Paragon AI • Wspólny zapis w chmurze</p>
   </header>
 
   <main>
@@ -202,8 +203,8 @@
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0;">Skaner paragonu AI (gemini-3.5-flash-lite)</h3>
-        <p class="item-meta">Zrób zdjęcie paragonu, wybierz plik z urządzenia lub wklej tekst paragonu, a następnie wyślij do analizy AI.</p>
+        <h3 style="margin-top:0;">Skaner paragonu AI (klucz lokalnie w przeglądarce)</h3>
+        <p class="item-meta">Zrób zdjęcie paragonu, wybierz plik z urządzenia lub wklej tekst paragonu.</p>
         <div class="row" style="margin-bottom:8px;">
           <button type="button" class="secondary camera-only" id="receiptCamBtn" onclick="toggleReceiptCamera()">Zrób zdjęcie paragonu</button>
           <input type="file" id="receiptFile" accept="image/*" onchange="handleReceiptFile(event)" />
@@ -214,7 +215,7 @@
           <button type="button" class="secondary" onclick="stopReceiptCamera()">Wyłącz kamerę</button>
         </div>
         <canvas id="receiptCanvas" class="hidden"></canvas>
-        <textarea id="receiptText" rows="3" placeholder="Opcjonalnie wklej tekst z paragonu, np.&#10;Makaron spaghetti 2 x 6.50&#10;Mleko UHT 6 x 3.69" style="width:100%; margin-top:8px;"></textarea>
+        <textarea id="receiptText" rows="3" placeholder="Opcjonalnie wklej tekst z paragonu..." style="width:100%; margin-top:8px;"></textarea>
         <div class="row" style="margin-top:8px;">
           <button type="button" onclick="analyzeReceiptWithAI()">Analizuj paragon przez AI</button>
           <span id="aiStatus" class="item-meta"></span>
@@ -236,6 +237,22 @@
 
     <section id="tab-settings" class="hidden">
       <div class="card">
+        <h3 style="margin-top:0;">Wspólny zapis w chmurze (bez kont w aplikacji)</h3>
+        <p class="item-meta">
+          Wklej adres URL wdrożenia Google Apps Script (<code>.../exec</code>). Wszystkie urządzenia używające tego samego adresu dzielą jeden wspólny zapis stanu spiżarni.
+        </p>
+        <div class="row" style="margin-bottom:8px;">
+          <input type="url" id="cloudEndpointInput" placeholder="Adres URL wdrożenia chmury (https://script.google.com/.../exec)" />
+        </div>
+        <div class="row">
+          <button type="button" onclick="saveCloudConfig()">Zapisz adres chmury</button>
+          <button type="button" class="secondary" onclick="syncToCloud()">Wyślij stan do chmury</button>
+          <button type="button" class="secondary" onclick="syncFromCloud()">Pobierz stan z chmury</button>
+        </div>
+        <div id="cloudStatus" class="item-meta" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
         <h3 style="margin-top:0;">Tryb pracy</h3>
         <label class="row" style="margin-bottom:10px;">
           <input type="checkbox" id="pcModeToggle" onchange="togglePcMode()" />
@@ -244,10 +261,10 @@
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0;">Klucz API dla skanera paragonu AI</h3>
-        <p class="item-meta">Przechowywany lokalnie w przeglądarce (<code>localStorage</code>) na tym urządzeniu.</p>
+        <h3 style="margin-top:0;">Klucz API (tylko lokalnie na tym urządzeniu)</h3>
+        <p class="item-meta">Zapisywany w <code>localStorage</code> tego urządzenia. Nie wpisuj kluczy na stałe do udostępnianych plików.</p>
         <div class="row">
-          <input type="password" id="apiKeyInput" placeholder="Wklej klucz Gemini API" />
+          <input type="password" id="apiKeyInput" placeholder="Wklej klucz API" />
           <button onclick="saveApiKey()">Zapisz klucz</button>
           <button class="danger" onclick="clearApiKey()">Usuń</button>
         </div>
@@ -282,10 +299,16 @@
     <button id="btn-pantry" class="active" onclick="showTab('pantry')">Spiżarnia</button>
     <button id="btn-add" onclick="showTab('add')">Skaner / AI</button>
     <button id="btn-places" onclick="showTab('places')">Miejsca</button>
-    <button id="btn-settings" onclick="showTab('settings')">Ustawienia</button>
+    <button id="btn-settings" onclick="showTab('settings')">Chmura / Opcje</button>
   </nav>
 
   <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
     const AI_MODEL = "gemini-3.5-flash-lite";
     const DEFAULT_PLACES = ["Półka 1 (Górna)", "Półka 2 (Środkowa)", "Półka 3 (Dolna)", "Strych", "Piwnica", "Inne miejsce"];
     const DEFAULT_ITEMS = [
@@ -294,11 +317,12 @@
       { id: 3, name: "Mleko UHT 3,2%", category: "Napoje", location: "Półka 3 (Dolna)", qty: 6, price: 3.69, ean: "" }
     ];
 
-    let items = JSON.parse(localStorage.getItem("spizarnia_ean_items") || "null") || DEFAULT_ITEMS;
-    let places = JSON.parse(localStorage.getItem("spizarnia_ean_places") || "null") || DEFAULT_PLACES;
-    let eanCache = JSON.parse(localStorage.getItem("spizarnia_ean_cache") || "{}");
-    let pcMode = JSON.parse(localStorage.getItem("spizarnia_ean_pcmode") || "false");
-    let apiKey = localStorage.getItem("spizarnia_ean_apikey") || "";
+    let items = JSON.parse(localStorage.getItem("spizarnia_local_items") || "null") || DEFAULT_ITEMS;
+    let places = JSON.parse(localStorage.getItem("spizarnia_local_places") || "null") || DEFAULT_PLACES;
+    let eanCache = JSON.parse(localStorage.getItem("spizarnia_local_ean") || "{}");
+    let pcMode = JSON.parse(localStorage.getItem("spizarnia_local_pcmode") || "false");
+    let apiKey = localStorage.getItem("spizarnia_local_apikey") || "";
+    let cloudConfig = JSON.parse(localStorage.getItem("spizarnia_local_cloud") || '{"endpoint":""}');
 
     let movingItemId = null;
     let scanningEan = false;
@@ -310,10 +334,10 @@
     let receiptMime = null;
 
     function save() {
-      localStorage.setItem("spizarnia_ean_items", JSON.stringify(items));
-      localStorage.setItem("spizarnia_ean_places", JSON.stringify(places));
-      localStorage.setItem("spizarnia_ean_cache", JSON.stringify(eanCache));
-      localStorage.setItem("spizarnia_ean_pcmode", JSON.stringify(pcMode));
+      localStorage.setItem("spizarnia_local_items", JSON.stringify(items));
+      localStorage.setItem("spizarnia_local_places", JSON.stringify(places));
+      localStorage.setItem("spizarnia_local_ean", JSON.stringify(eanCache));
+      localStorage.setItem("spizarnia_local_pcmode", JSON.stringify(pcMode));
     }
 
     function normalize(str) {
@@ -397,20 +421,76 @@
     function renderSettings() {
       document.getElementById("pcModeToggle").checked = pcMode;
       document.getElementById("apiKeyInput").value = apiKey;
+      document.getElementById("cloudEndpointInput").value = cloudConfig.endpoint || "";
       document.getElementById("apiKeyStatus").textContent = apiKey
         ? `Klucz API zapisany lokalnie (model: ${AI_MODEL}).`
         : "Brak zapisanego klucza API.";
+      document.getElementById("cloudStatus").textContent = cloudConfig.endpoint
+        ? "Skonfigurowano wspólny adres chmury."
+        : "Brak podłączonego adresu chmury – dane zapisują się lokalnie na tym urządzeniu.";
+    }
+
+    function saveCloudConfig() {
+      cloudConfig = {
+        endpoint: document.getElementById("cloudEndpointInput").value.trim()
+      };
+      localStorage.setItem("spizarnia_local_cloud", JSON.stringify(cloudConfig));
+      renderSettings();
+    }
+
+    async function syncToCloud() {
+      const status = document.getElementById("cloudStatus");
+      if (!cloudConfig.endpoint) {
+        status.innerHTML = '<span class="badge warn">Najpierw wpisz adres URL chmury.</span>';
+        return;
+      }
+      try {
+        const res = await fetch(cloudConfig.endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ items, places, eanCache })
+        });
+        status.innerHTML = res.ok
+          ? '<span class="badge ok">Wysłano wspólny stan spiżarni do chmury.</span>'
+          : `<span class="badge warn">Błąd wysyłania (${res.status}).</span>`;
+      } catch (e) {
+        status.innerHTML = '<span class="badge warn">Nie udało się połączyć z adresem chmury.</span>';
+      }
+    }
+
+    async function syncFromCloud() {
+      const status = document.getElementById("cloudStatus");
+      if (!cloudConfig.endpoint) {
+        status.innerHTML = '<span class="badge warn">Najpierw wpisz adres URL chmury.</span>';
+        return;
+      }
+      try {
+        const res = await fetch(cloudConfig.endpoint);
+        if (!res.ok) {
+          status.innerHTML = `<span class="badge warn">Błąd pobierania (${res.status}).</span>`;
+          return;
+        }
+        const payload = await res.json();
+        if (Array.isArray(payload.items)) items = payload.items;
+        if (Array.isArray(payload.places)) places = payload.places;
+        if (payload.eanCache && typeof payload.eanCache === "object") eanCache = payload.eanCache;
+        save();
+        renderPantry();
+        status.innerHTML = '<span class="badge ok">Pobrano i zaktualizowano wspólny stan z chmury.</span>';
+      } catch (e) {
+        status.innerHTML = '<span class="badge warn">Nie udało się pobrać danych z chmury.</span>';
+      }
     }
 
     function saveApiKey() {
       apiKey = document.getElementById("apiKeyInput").value.trim();
-      localStorage.setItem("spizarnia_ean_apikey", apiKey);
+      localStorage.setItem("spizarnia_local_apikey", apiKey);
       renderSettings();
     }
 
     function clearApiKey() {
       apiKey = "";
-      localStorage.removeItem("spizarnia_ean_apikey");
+      localStorage.removeItem("spizarnia_local_apikey");
       renderSettings();
     }
 
@@ -561,7 +641,7 @@
           status.innerHTML = '<span class="badge warn">Przeglądarka nie obsługuje automatycznego dekodowania – wpisz kod ręcznie.</span>';
         }
       } catch (e) {
-        status.innerHTML = '<span class="badge warn">Brak dostępu do kamery lub brak HTTPS – wpisz kod ręcznie.</span>';
+        status.innerHTML = '<span class="badge warn">Brak dostępu do kamery lub ograniczenie kontekstu – wpisz kod ręcznie.</span>';
       }
     }
 
@@ -645,7 +725,7 @@
         video.classList.remove("hidden");
         document.getElementById("receiptCamControls").classList.remove("hidden");
       } catch (e) {
-        alert("Brak dostępu do kamery lub brak HTTPS. Możesz wybrać plik zdjęcia lub wpisać tekst paragonu.");
+        alert("Brak dostępu do kamery. Możesz wybrać plik zdjęcia lub wpisać tekst paragonu.");
       }
     }
 
@@ -698,7 +778,7 @@
       const text = document.getElementById("receiptText").value.trim();
       const status = document.getElementById("aiStatus");
       if (!apiKey) {
-        status.innerHTML = '<span class="badge warn">Najpierw zapisz klucz API w zakładce Ustawienia.</span>';
+        status.innerHTML = '<span class="badge warn">Najpierw zapisz klucz API w zakładce Chmura / Opcje.</span>';
         return;
       }
       if (!text && !receiptBase64) {
