@@ -1,9 +1,17 @@
 {
   "name": "Spiżarnia Domowa",
   "short_name": "Spiżarnia",
-  "start_url": "./index.html",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f4f7f5",
   "theme_color": "#2c4a3e",
-  "icons": []
+  "icons": [
+    {
+      "src": ".icon.png",
+      "sizes": "768x768",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
