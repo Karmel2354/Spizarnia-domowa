@@ -1,1138 +1,392 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f2922" />
-  <link rel="manifest" href="./manifest.json" />
-  <title>Spiżarnia Domowa – PWA i Chmura</title>
-  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Alegreya:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap');
-:root{
-  --bg:#f3f1e9; --bg-grad:none; --card:#fcfbf7;
-  --primary:#2f4a36; --primary-light:#8a9a6b;
-  --violet:#4f6b4a; --violet-soft:#e7ebdd;
-  --accent:#eeeee3; --text:#232a22; --muted:#646b5e;
-  --border:#dcd9cb; --warn-bg:#f4e6d4; --warn-txt:#7a4520;
-  --radius:10px; --shadow:none;
-}
-*{font-family:'Alegreya Sans',system-ui,sans-serif}
-h1,h3,.item-title{font-family:Alegreya,Georgia,serif}
-header,button,button.ai-btn{background:var(--primary);box-shadow:none}
-header{border:0}
-header h1::before{box-shadow:none}
-input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px var(--primary-light)}
-.badge,.badge.zone{border-color:var(--border)}
-.tabs button.active{background:transparent}
-    :root {
-      --bg: #f6f8f7;
-      --bg-grad: radial-gradient(circle at top right, rgba(124, 58, 237, 0.08), transparent 45%),
-                 radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.09), transparent 45%);
-      --card: rgba(255, 255, 255, 0.92);
-      --primary: #0f3d2e;       /* głęboka zieleń */
-      --primary-light: #10b981; /* neonowa zieleń / akcent */
-      --violet: #7c3aed;        /* futurystyczny fiolet */
-      --violet-soft: #f3e8ff;
-      --accent: #e6f4ee;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: rgba(15, 61, 46, 0.12);
-      --warn-bg: #fef3c7;
-      --warn-txt: #92400e;
-      --ok-bg: #d1fae5;
-      --ok-txt: #065f46;
-      --danger-bg: #fee2e2;
-      --danger-txt: #991b1b;
-      --radius: 16px;
-      --shadow: 0 8px 24px -8px rgba(15, 61, 46, 0.10), 0 0 0 1px rgba(124, 58, 237, 0.04);
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      margin: 0;
-      background-color: var(--bg);
-      background-image: var(--bg-grad);
-      background-attachment: fixed;
-      color: var(--text);
-      padding-bottom: calc(env(safe-area-inset-bottom) + 96px);
-      min-height: 100vh;
-    }
-
-    header {
-      background: linear-gradient(135deg, #0b221b 0%, var(--primary) 55%, #4c1d95 100%);
-      color: #fff;
-      padding: 16px 18px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 6px 20px rgba(11, 34, 27, 0.22);
-      border-bottom: 1px solid rgba(167, 139, 250, 0.25);
-    }
-    header h1 {
-      margin: 0;
-      font-size: 19px;
-      letter-spacing: 0.3px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    header h1::before {
-      content: "";
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--primary-light);
-      box-shadow: 0 0 10px var(--primary-light), 0 0 18px var(--violet);
-    }
-    header p {
-      margin: 4px 0 0;
-      font-size: 11px;
-      letter-spacing: 0.4px;
-      opacity: 0.85;
-      color: #d1fae5;
-    }
-
-    main {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 14px 12px;
-    }
-
-    .card {
-      background: var(--card);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 15px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-    }
-
-    h3 {
-      margin-top: 0;
-      font-size: 15px;
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    input, select, textarea {
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      font-size: 14px;
-      background: #fff;
-      color: var(--text);
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--violet);
-      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
-    }
-    input[type="text"], input[type="number"], input[type="password"], input[type="url"], select {
-      flex: 1;
-      min-width: 120px;
-    }
-
-    button {
-      border: none;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      background: linear-gradient(135deg, var(--primary) 0%, #14533f 100%);
-      color: #fff;
-      transition: transform 0.12s, box-shadow 0.2s, opacity 0.2s;
-      box-shadow: 0 4px 12px rgba(15, 61, 46, 0.18);
-    }
-    button:active { transform: scale(0.97); }
-    button.ai-btn {
-      background: linear-gradient(135deg, var(--violet) 0%, #5b21b6 100%);
-      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.28);
-    }
-    button.secondary {
-      background: var(--accent);
-      color: var(--primary);
-      border: 1px solid rgba(15, 61, 46, 0.15);
-      box-shadow: none;
-    }
-    button.violet-soft {
-      background: var(--violet-soft);
-      color: var(--violet);
-      border: 1px solid rgba(124, 58, 237, 0.2);
-      box-shadow: none;
-    }
-    button.warn {
-      background: var(--warn-bg);
-      color: var(--warn-txt);
-      border: 1px solid #fcd34d;
-      box-shadow: none;
-    }
-    button.danger {
-      background: var(--danger-bg);
-      color: var(--danger-txt);
-      box-shadow: none;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      background: var(--accent);
-      color: var(--primary);
-      border: 1px solid rgba(16, 185, 129, 0.25);
-    }
-    .badge.zone {
-      background: var(--violet-soft);
-      color: var(--violet);
-      border-color: rgba(124, 58, 237, 0.25);
-    }
-    .badge.ok { background: var(--ok-bg); color: var(--ok-txt); border-color: transparent; }
-    .badge.warn { background: var(--warn-bg); color: var(--warn-txt); border-color: transparent; }
-
-    .item {
-      border-bottom: 1px solid var(--border);
-      padding: 12px 0;
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .item:last-child { border-bottom: none; }
-    .item-title { font-weight: 700; font-size: 15px; color: #0f172a; }
-    .item-meta { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
-
-    .tabs {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      z-index: 30;
-      padding-bottom: env(safe-area-inset-bottom);
-      box-shadow: 0 -4px 20px rgba(15, 61, 46, 0.06);
-    }
-    .tabs button {
-      flex: 1;
-      background: transparent;
-      color: var(--muted);
-      border-radius: 0;
-      padding: 13px 4px;
-      font-size: 12px;
-      box-shadow: none;
-      border-top: 3px solid transparent;
-    }
-    .tabs button.active {
-      color: var(--violet);
-      border-top: 3px solid var(--violet);
-      background: linear-gradient(180deg, rgba(124, 58, 237, 0.09) 0%, transparent 100%);
-    }
-
-    .hidden { display: none !important; }
-
-    .dup-box {
-      border-left: 4px solid var(--violet);
-      background: var(--violet-soft);
-      padding: 12px;
-      border-radius: 10px;
-      margin-bottom: 8px;
-    }
-
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(11, 34, 27, 0.55);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      padding: 16px;
-    }
-    .modal {
-      background: #fff;
-      border-radius: var(--radius);
-      padding: 18px;
-      width: 100%;
-      max-width: 420px;
-      border: 1px solid rgba(124, 58, 237, 0.2);
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
-    }
-
-    video, canvas {
-      width: 100%;
-      max-height: 260px;
-      border-radius: 12px;
-      background: #0b221b;
-      margin-top: 8px;
-      border: 1px solid var(--border);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f4a36">
+<link rel="manifest" href="./manifest.json">
+<title>Spiżarnia Domowa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+<style>
+:root{--bg:#f3f1e9;--card:#fcfbf7;--moss:#2f4a36;--sage:#e7ebdd;--text:#232a22;--muted:#626a5c;--line:#d9d6c8;--clay:#8a4b22;--claybg:#f4e6d4}
+*{box-sizing:border-box;font-family:'Alegreya Sans',system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font-size:16px;padding-bottom:calc(env(safe-area-inset-bottom) + 80px)}
+header{background:var(--moss);color:#fff;padding:14px 18px}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;margin:0}
+h1{font-size:23px}h2{font-size:19px;color:var(--moss);margin:20px 2px 6px}h3{font-size:18px;margin-bottom:10px}
+main{max-width:720px;margin:auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+input,select,textarea{font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);max-width:100%}
+.row>input,.row>select{flex:1;min-width:130px}
+input[type=checkbox]{flex:0;min-width:0}
+textarea{width:100%}
+button{border:1px solid var(--moss);border-radius:8px;padding:10px 14px;font-size:15px;font-weight:700;background:var(--moss);color:#fff;cursor:pointer}
+button.alt{background:transparent;color:var(--moss);border-color:var(--line)}
+button.warn{background:var(--claybg);color:var(--clay);border-color:var(--claybg)}
+:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.name{font-weight:700;font-size:17px}
+.meta{font-size:14px;color:var(--muted)}
+.alert{color:var(--clay);font-weight:700}
+.qty{display:flex;align-items:center;gap:6px}
+.qty b{min-width:30px;text-align:center;font-size:20px}
+.qty button{width:38px;height:38px;padding:0}
+.link{background:none;border:0;color:var(--moss);padding:6px 10px 0 0;text-decoration:underline;font-weight:500}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;border-top:3px solid transparent;border-radius:0;color:var(--muted);padding:13px 2px}
+nav button.active{color:var(--moss);border-top-color:var(--moss)}
+.modal-bg{position:fixed;inset:0;background:#1c2a1fa0;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal{width:100%;max-width:400px}
+video,canvas{width:100%;max-height:260px;border-radius:8px;margin-bottom:8px}
+.hidden{display:none!important}
+</style>
 </head>
 <body>
-  <header>
-    <h1>Spiżarnia Domowa</h1>
-    <p>PWA • Skaner EAN • Paragon AI • Wspólny zapis w chmurze</p>
-  </header>
+<header><h1>Spiżarnia Domowa</h1></header>
+<main>
+<section id="tab-pantry">
+  <div class="row"><input id="q" type="search" placeholder="Szukaj produktu lub miejsca" oninput="renderPantry()"><select id="locFilter" onchange="renderPantry()"></select></div>
+  <div class="row"><button onclick="showTab('add')">Dodaj produkt</button><button class="alt" onclick="findDuplicates()">Znajdź duplikaty</button></div>
+  <div id="dups" class="card hidden"></div>
+  <div id="stats" class="meta"></div>
+  <div id="list"></div>
+</section>
 
-  <main>
-    <section id="tab-pantry">
-      <div class="card">
-        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
-          <input type="text" id="searchInput" placeholder="Szukaj produktu, miejsca lub strefy..." oninput="renderPantry()" />
-          <select id="locFilter" onchange="renderPantry()" style="max-width: 230px;">
-            <option value="">Wszystkie miejsca</option>
-          </select>
-        </div>
-        <div class="row">
-          <button class="warn" onclick="findDuplicates()">Szukaj duplikatów</button>
-          <button class="ai-btn" onclick="showTab('add')">+ Skanuj / Paragon AI</button>
-          <button class="violet-soft" onclick="showTab('places')">Miejsca / Strefy</button>
-          <button class="secondary" onclick="exportJSON()">Kopia JSON</button>
-        </div>
-      </div>
-
-      <div id="duplicatesCard" class="card hidden">
-        <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
-          <strong>Wykryte potencjalne duplikaty</strong>
-          <button class="secondary" onclick="document.getElementById('duplicatesCard').classList.add('hidden')">Zamknij</button>
-        </div>
-        <div id="duplicatesList"></div>
-      </div>
-
-      <div class="card">
-        <div id="pantryStats" class="item-meta" style="margin-bottom: 8px; font-weight: 600;"></div>
-        <div id="pantryList"></div>
-      </div>
-    </section>
-
-    <section id="tab-add" class="hidden">
-      <div class="card">
-        <h3>Czytnik kodów kreskowych (EAN)</h3>
-        <p class="item-meta">Skieruj kamerę na kod kreskowy lub wpisz go ręcznie. Sprawdza <strong>Open Food Facts</strong> oraz Twoją lokalną bazę.</p>
-        <div class="row">
-          <input type="text" id="eanInput" placeholder="Kod EAN, np. 5900120001053" />
-          <button onclick="lookupEAN()">Sprawdź kod</button>
-          <button class="violet-soft camera-only" id="scanBtn" onclick="toggleBarcodeScanner()">Uruchom czytnik</button>
-        </div>
-        <video id="barcodeVideo" class="hidden" playsinline muted></video>
-        <div id="eanStatus" class="item-meta" style="margin-top:8px;"></div>
-      </div>
-
-      <div class="card">
-        <h3>Dodaj produkt</h3>
-        <div class="row" style="margin-bottom:8px;">
-          <input type="text" id="pName" placeholder="Nazwa produktu" />
-          <input type="text" id="pCategory" placeholder="Kategoria (np. Sypkie)" />
-        </div>
-        <div class="row" style="margin-bottom:8px;">
-          <input type="number" id="pQty" placeholder="Ilość" value="1" min="0.1" step="0.1" />
-          <input type="number" id="pPrice" placeholder="Cena jedn. (zł)" min="0" step="0.01" />
-        </div>
-        <div class="row" style="margin-bottom:10px;">
-          <select id="pLoc"></select>
-          <button type="button" class="violet-soft" onclick="quickCreateLocation('pLoc')">+ Nowe miejsce</button>
-        </div>
-        <button onclick="addProduct()" style="width:100%;">Zapisz w wybranym miejscu</button>
-      </div>
-
-      <div class="card">
-        <h3>Skaner paragonu AI (klucz lokalnie w przeglądarce)</h3>
-        <p class="item-meta">Zrób zdjęcie paragonu, wybierz plik z urządzenia lub wklej tekst paragonu.</p>
-        <div class="row" style="margin-bottom:8px;">
-          <button type="button" class="violet-soft camera-only" id="receiptCamBtn" onclick="toggleReceiptCamera()">Zrób zdjęcie paragonu</button>
-          <input type="file" id="receiptFile" accept="image/*" onchange="handleReceiptFile(event)" />
-        </div>
-        <video id="receiptVideo" class="hidden" autoplay playsinline muted></video>
-        <div id="receiptCamControls" class="row hidden" style="margin-top:8px;">
-          <button type="button" onclick="captureReceiptPhoto()">Zrób zdjęcie</button>
-          <button type="button" class="secondary" onclick="stopReceiptCamera()">Wyłącz kamerę</button>
-        </div>
-        <canvas id="receiptCanvas" class="hidden"></canvas>
-        <textarea id="receiptText" rows="3" placeholder="Opcjonalnie wklej tekst z paragonu..." style="width:100%; margin-top:8px;"></textarea>
-        <div class="row" style="margin-top:8px;">
-          <button type="button" class="ai-btn" onclick="analyzeReceiptWithAI()">Analizuj paragon przez AI</button>
-          <span id="aiStatus" class="item-meta"></span>
-        </div>
-        <div id="aiParsedList" style="margin-top:10px;"></div>
-      </div>
-    </section>
-
-    <section id="tab-places" class="hidden">
-      <div class="card">
-        <h3>Dodaj miejsce i opcjonalny podział (np. Lewo / Środek / Prawo)</h3>
-        <p class="item-meta" style="margin-top:-4px; margin-bottom:10px;">Możesz dodać samo miejsce (np. Strych) albo podzielić półkę na strefy, aby łatwiej przenosić i znajdować produkty.</p>
-        <div class="row" style="margin-bottom:8px;">
-          <input type="text" id="newPlaceInput" placeholder="Nazwa miejsca (np. Półka 1, Strych)" />
-          <input type="text" id="newZoneInput" list="zoneSuggestions" placeholder="Strefa (np. Lewo, Środek, Prawo)" onkeydown="if(event.key==='Enter') addPlaceFromInput()" />
-          <datalist id="zoneSuggestions">
-            <option value="Lewo"></option>
-            <option value="Środek"></option>
-            <option value="Prawo"></option>
-            <option value="Góra"></option>
-            <option value="Dół"></option>
-          </datalist>
-          <button class="ai-btn" onclick="addPlaceFromInput()">+ Dodaj</button>
-        </div>
-        <div id="placesSummary" style="margin-top:12px;"></div>
-      </div>
-    </section>
-
-    <section id="tab-settings" class="hidden">
-      <div class="card">
-        <h3>Wspólny zapis w chmurze (bez kont w aplikacji)</h3>
-        <p class="item-meta">
-          Wklej adres URL wdrożenia Google Apps Script (<code>.../exec</code>). Wszystkie urządzenia używające tego samego adresu dzielą jeden wspólny zapis stanu spiżarni.
-        </p>
-        <div class="row" style="margin-bottom:8px;">
-          <input type="url" id="cloudEndpointInput" placeholder="Adres URL wdrożenia chmury (https://script.google.com/.../exec)" />
-        </div>
-        <div class="row">
-          <button type="button" onclick="saveCloudConfig()">Zapisz adres chmury</button>
-          <button type="button" class="violet-soft" onclick="syncToCloud()">Wyślij stan do chmury</button>
-          <button type="button" class="secondary" onclick="syncFromCloud()">Pobierz stan z chmury</button>
-        </div>
-        <div id="cloudStatus" class="item-meta" style="margin-top:8px;"></div>
-      </div>
-
-      <div class="card">
-        <h3>Tryb pracy</h3>
-        <label class="row" style="margin-bottom:6px; cursor:pointer;">
-          <input type="checkbox" id="pcModeToggle" onchange="togglePcMode()" style="flex:0; min-width:auto;" />
-          <span><strong>Tryb PC (bez kamery)</strong> – ukrywa przyciski kamery na komputerze</span>
-        </label>
-      </div>
-
-      <div class="card">
-        <h3>Klucz API (tylko lokalnie na tym urządzeniu)</h3>
-        <p class="item-meta">Zapisywany w <code>localStorage</code> tego urządzenia. Nie wpisuj kluczy na stałe do udostępnianych plików.</p>
-        <div class="row">
-          <input type="password" id="apiKeyInput" placeholder="Wklej klucz API Gemini" />
-          <button onclick="saveApiKey()">Zapisz klucz</button>
-          <button class="danger" onclick="clearApiKey()">Usuń</button>
-        </div>
-        <div id="apiKeyStatus" class="item-meta" style="margin-top:6px;"></div>
-      </div>
-    </section>
-  </main>
-
-  <div id="moveModal" class="modal-bg hidden">
-    <div class="modal">
-      <h3>Przenieś część ilości</h3>
-      <p id="moveInfo" class="item-meta"></p>
-      <div style="margin-bottom:10px;">
-        <label class="item-meta">Ile przenieść?</label>
-        <input type="number" id="moveQty" min="0.1" step="0.1" style="width:100%; margin-top:4px;" />
-      </div>
-      <div style="margin-bottom:12px;">
-        <label class="item-meta">Dokąd przenieść?</label>
-        <div class="row" style="margin-top:4px;">
-          <select id="moveTarget"></select>
-          <button type="button" class="violet-soft" onclick="quickCreateLocation('moveTarget')">+ Nowe</button>
-        </div>
-      </div>
-      <div class="row" style="justify-content:flex-end;">
-        <button class="secondary" onclick="closeMoveModal()">Anuluj</button>
-        <button class="ai-btn" onclick="confirmMove()">Przenieś</button>
-      </div>
-    </div>
+<section id="tab-add" class="hidden">
+  <div class="card">
+    <h3>Kod kreskowy</h3>
+    <div class="row"><input id="ean" inputmode="numeric" placeholder="Kod EAN"><button onclick="lookupEAN()">Sprawdź kod</button><button class="alt cam" onclick="scan()">Skanuj kamerą</button></div>
+    <video id="eanVideo" class="hidden" playsinline muted></video>
+    <div id="eanStatus" class="meta"></div>
   </div>
+  <div class="card">
+    <h3>Nowy produkt</h3>
+    <div class="row"><input id="pName" placeholder="Nazwa produktu"><input id="pCat" placeholder="Kategoria"></div>
+    <div class="row"><input id="pQty" type="number" min="0.1" step="0.1" value="1" aria-label="Ilość"><input id="pPrice" type="number" min="0" step="0.01" placeholder="Cena za sztukę (zł)"></div>
+    <label class="row meta">Termin ważności <input id="pExp" type="date"></label>
+    <div class="row"><select id="pLoc"></select><button class="alt" onclick="newPlace('pLoc')">Nowe miejsce</button></div>
+    <button onclick="addProduct()">Zapisz produkt</button>
+  </div>
+  <div class="card">
+    <h3>Paragon</h3>
+    <div class="row"><button class="alt cam" onclick="receiptCam()">Włącz/wyłącz kamerę</button><input type="file" accept="image/*" onchange="pickFile(this)"></div>
+    <video id="rVideo" class="hidden" autoplay playsinline muted></video>
+    <button id="snap" class="hidden" onclick="snapPhoto()">Zrób zdjęcie</button>
+    <textarea id="rText" rows="3" placeholder="Lub wklej tekst paragonu"></textarea>
+    <button onclick="analyze()">Odczytaj paragon</button>
+    <div id="aiStatus" class="meta" role="status"></div>
+  </div>
+</section>
 
-  <nav class="tabs">
-    <button id="btn-pantry" class="active" onclick="showTab('pantry')">Spiżarnia</button>
-    <button id="btn-add" onclick="showTab('add')">Skaner / AI</button>
-    <button id="btn-places" onclick="showTab('places')">Miejsca</button>
-    <button id="btn-settings" onclick="showTab('settings')">Chmura / Opcje</button>
-  </nav>
+<section id="tab-places" class="hidden">
+  <div class="card">
+    <h3>Miejsca i strefy</h3>
+    <div class="row"><input id="newName" placeholder="Miejsce, np. Półka 1"><input id="newZone" placeholder="Strefa, np. Lewo"><button onclick="addPlace()">Dodaj miejsce</button></div>
+    <div id="places"></div>
+  </div>
+</section>
 
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
+<section id="tab-settings" class="hidden">
+  <div class="card">
+    <h3>Chmura</h3>
+    <div class="row"><input id="endpoint" type="url" placeholder="https://script.google.com/.../exec" onchange="saveCloud()"></div>
+    <div class="row"><button onclick="push()">Wyślij do chmury</button><button class="alt" onclick="pull()">Pobierz z chmury</button></div>
+    <div id="cloudStatus" class="meta" role="status"></div>
+  </div>
+  <div class="card">
+    <h3>Klucz API Gemini</h3>
+    <div class="row"><input id="key" type="password" placeholder="Zapisywany tylko na tym urządzeniu" onchange="saveKey()"></div>
+  </div>
+  <div class="card">
+    <label class="row"><input id="pc" type="checkbox" onchange="setPc(this.checked)"> Tryb PC (ukryj kamerę)</label>
+    <button class="alt" onclick="exportJSON()">Pobierz kopię JSON</button>
+  </div>
+</section>
+</main>
+
+<div id="modal" class="modal-bg hidden"><div class="card modal">
+  <h3>Przenieś produkt</h3>
+  <p id="moveInfo" class="meta"></p>
+  <div class="row"><input id="moveQty" type="number" min="0.1" step="0.1" aria-label="Ile przenieść"></div>
+  <div class="row"><select id="moveTo"></select><button class="alt" onclick="newPlace('moveTo')">Nowe miejsce</button></div>
+  <button onclick="move()">Przenieś</button> <button class="alt" onclick="$('modal').classList.add('hidden')">Anuluj</button>
+</div></div>
+
+<nav>
+  <button id="btn-pantry" class="active" onclick="showTab('pantry')">Spiżarnia</button>
+  <button id="btn-add" onclick="showTab('add')">Dodaj</button>
+  <button id="btn-places" onclick="showTab('places')">Miejsca</button>
+  <button id="btn-settings" onclick="showTab('settings')">Opcje</button>
+</nav>
+
+<script>
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+const MODEL = "gemini-3.5-flash-lite", K = "spizarnia_local_";
+const $ = id => document.getElementById(id);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(K+k)) ?? d; } catch { return d; } };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const norm = s => String(s||"").toLowerCase().replace(/ł/g,"l").normalize("NFD").replace(/[^a-z0-9]/g,"");
+const full = p => p.zone ? `${p.name} • ${p.zone}` : p.name;
+const toPlace = p => { if (typeof p === "string") { const [name, zone=""] = p.split(" • "); return {name, zone}; } return {name:p.name, zone:p.zone||""}; };
+const round = n => Math.round(n*100)/100;
+const newId = () => Date.now()*1000 + Math.floor(Math.random()*1000);
+
+let items = load("items", []);
+let places = load("places", ["Półka 1","Półka 2","Półka 3","Strych","Piwnica","Inne miejsce"]).map(toPlace);
+let eanCache = load("ean", {}), pc = load("pcmode", false), cloud = load("cloud", {endpoint:""});
+let apiKey = localStorage.getItem(K+"apikey") || "";
+let moving, stream, timer, reader, photo;
+
+function save() {
+  for (const [k,v] of Object.entries({items, places, ean:eanCache, pcmode:pc, cloud})) localStorage.setItem(K+k, JSON.stringify(v));
+}
+function fillSelects() {
+  items.forEach(i => { if (i.location && !places.some(p => full(p) === i.location)) places.push(toPlace(i.location)); });
+  const opts = places.map(p => `<option value="${esc(full(p))}">${esc(full(p))}</option>`).join("");
+  for (const id of ["pLoc","moveTo","locFilter"]) {
+    const el = $(id), old = el.value;
+    el.innerHTML = (id === "locFilter" ? '<option value="">Wszystkie miejsca</option>' : "") + opts;
+    if (places.some(p => full(p) === old)) el.value = old;
+  }
+}
+function showTab(t) {
+  stopCamera();
+  for (const n of ["pantry","add","places","settings"]) {
+    $("tab-"+n).classList.toggle("hidden", n !== t);
+    $("btn-"+n).classList.toggle("active", n === t);
+  }
+  render();
+}
+function render() { fillSelects(); renderPantry(); renderPlaces(); }
+
+function expiry(i) {
+  if (!i.exp) return "";
+  const days = Math.round((new Date(i.exp+"T00:00") - new Date().setHours(0,0,0,0)) / 864e5);
+  const date = i.exp.split("-").reverse().join(".");
+  return days < 0 ? `<span class="alert">Po terminie (${date})</span>` : days <= 14 ? `<span class="alert">Zużyj do ${date}</span>` : `Ważne do ${date}`;
+}
+function renderPantry() {
+  const q = norm($("q").value), loc = $("locFilter").value;
+  const shown = items.filter(i => (!q || norm(i.name+i.location).includes(q)) && (!loc || i.location === loc));
+  const value = shown.reduce((s,i) => s + i.qty*(i.price||0), 0);
+  $("stats").textContent = `Pozycji: ${shown.length}, wartość: ${value.toFixed(2)} zł`;
+  const groups = {};
+  shown.sort((a,b) => (a.exp||"9").localeCompare(b.exp||"9")).forEach(i => (groups[i.location] ||= []).push(i));
+  $("list").innerHTML = Object.keys(groups).sort().map(g => `<h2>${esc(g)}</h2><div class="card">${groups[g].map(i => `
+    <div class="item">
+      <div>
+        <div class="name">${esc(i.name)}</div>
+        <div class="meta">${[esc(i.category), i.price ? i.price.toFixed(2)+" zł" : "", expiry(i), i.qty <= 0 ? '<span class="alert">Skończyło się</span>' : ""].filter(Boolean).join(", ")}</div>
+        <button class="link" onclick="openMove(${Number(i.id)})">Przenieś</button><button class="link" onclick="removeItem(${Number(i.id)})">Usuń</button>
+      </div>
+      <div class="qty"><button class="alt" aria-label="Mniej" onclick="change(${Number(i.id)},-1)">−</button><b>${Number(i.qty)}</b><button class="alt" aria-label="Więcej" onclick="change(${Number(i.id)},1)">+</button></div>
+    </div>`).join("")}</div>`).join("") || '<p class="meta">Nic tu nie ma. Dodaj produkt lub zmień filtr.</p>';
+}
+function change(id, d) { const i = items.find(x => x.id === id); i.qty = Math.max(0, round(i.qty+d)); save(); renderPantry(); }
+function removeItem(id) {
+  const i = items.find(x => x.id === id);
+  if (!confirm(`Usunąć „${i.name}”?`)) return;
+  items = items.filter(x => x !== i); save(); renderPantry();
+}
+
+function ensurePlace(name, zone) {
+  const p = {name:name.replace(/•/g,"").trim(), zone:(zone||"").replace(/•/g,"").trim()};
+  const found = places.find(x => norm(x.name) === norm(p.name) && norm(x.zone) === norm(p.zone));
+  if (!found) { places.push(p); save(); }
+  return full(found || p);
+}
+function newPlace(sel) {
+  const name = prompt("Nazwa miejsca:");
+  if (!name?.trim()) return;
+  const value = ensurePlace(name, prompt("Strefa (opcjonalnie):"));
+  fillSelects(); $(sel).value = value;
+}
+function addPlace() {
+  if (!$("newName").value.trim()) return;
+  ensurePlace($("newName").value, $("newZone").value);
+  $("newName").value = $("newZone").value = ""; render();
+}
+function renderPlaces() {
+  $("places").innerHTML = places.map((p,n) => `<div class="item"><div><div class="name">${esc(full(p))}</div><div class="meta">Pozycji: ${items.filter(i => i.location === full(p)).length}</div></div><div><button class="alt" onclick="editPlace(${n})">Edytuj</button> <button class="warn" onclick="deletePlace(${n})">Usuń</button></div></div>`).join("");
+}
+function editPlace(n) {
+  const p = places[n], old = full(p);
+  const name = prompt("Nazwa miejsca:", p.name);
+  if (!name?.trim()) return;
+  const zone = prompt("Strefa:", p.zone);
+  if (zone === null) return;
+  p.name = name.trim(); p.zone = zone.trim();
+  items.forEach(i => { if (i.location === old) i.location = full(p); });
+  save(); render();
+}
+function deletePlace(n) {
+  if (items.some(i => i.location === full(places[n]))) return alert("Najpierw przenieś produkty z tego miejsca.");
+  if (!confirm("Usunąć to miejsce?")) return;
+  places.splice(n,1); save(); render();
+}
+
+function openMove(id) {
+  moving = items.find(i => i.id === id);
+  $("moveInfo").textContent = `${moving.name}: ${moving.qty} w ${moving.location}`;
+  $("moveQty").value = Math.min(1, moving.qty);
+  $("modal").classList.remove("hidden");
+}
+function move() {
+  const n = Number($("moveQty").value), to = $("moveTo").value;
+  if (!(n > 0 && n <= moving.qty) || to === moving.location) return alert("Sprawdź ilość i miejsce docelowe.");
+  const same = items.find(i => norm(i.name) === norm(moving.name) && i.location === to && (i.exp||"") === (moving.exp||""));
+  if (same) same.qty = round(same.qty+n); else items.push({...moving, id:newId(), qty:n, location:to});
+  moving.qty = round(moving.qty-n);
+  if (moving.qty <= 0) items = items.filter(i => i !== moving);
+  save(); $("modal").classList.add("hidden"); renderPantry();
+}
+
+function findDuplicates() {
+  const g = {};
+  items.forEach(i => (g[norm(i.name)] ||= []).push(i));
+  const d = Object.entries(g).filter(([,a]) => a.length > 1);
+  $("dups").classList.remove("hidden");
+  $("dups").innerHTML = (d.map(([k,a]) => `<div class="item"><div><div class="name">${esc(a[0].name)}</div><div class="meta">${a.map(x => `${esc(x.location)}: ${Number(x.qty)}`).join(", ")}</div></div><button class="alt" onclick="merge('${k}')">Połącz</button></div>`).join("") || "Brak duplikatów.") + `<button class="link" onclick="$('dups').classList.add('hidden')">Zamknij</button>`;
+}
+// Łączy tylko wpisy z tego samego miejsca i z tym samym terminem
+function merge(key) {
+  const seen = {}, before = items.length;
+  items = items.filter(i => {
+    if (norm(i.name) !== key) return true;
+    const k = i.location + "|" + (i.exp||"");
+    if (!seen[k]) return seen[k] = i;
+    seen[k].qty = round(seen[k].qty + i.qty); return false;
+  });
+  if (before === items.length) alert("Te wpisy mają różne miejsca lub terminy. Użyj „Przenieś”.");
+  save(); renderPantry(); findDuplicates();
+}
+
+function stopCamera() {
+  clearInterval(timer); reader?.reset(); reader = null;
+  stream?.getTracks().forEach(t => t.stop()); stream = null;
+  for (const id of ["eanVideo","rVideo","snap"]) $(id).classList.add("hidden");
+}
+async function openCamera(id) {
+  stopCamera();
+  stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+  const v = $(id); v.srcObject = stream; v.classList.remove("hidden"); await v.play();
+  return v;
+}
+async function scan() {
+  if (stream) return stopCamera();
+  try {
+    const v = await openCamera("eanVideo");
+    const found = code => { stopCamera(); $("ean").value = code; lookupEAN(); };
+    if ("BarcodeDetector" in window) {
+      const det = new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});
+      timer = setInterval(async () => { const c = await det.detect(v).catch(()=>[]); if (c[0] && stream) found(c[0].rawValue); }, 300);
+    } else {
+      reader = new ZXing.BrowserMultiFormatReader();
+      reader.decodeFromVideoElementContinuously(v, r => { if (r && stream) found(r.getText()); });
     }
+  } catch { $("eanStatus").textContent = "Nie udało się uruchomić skanera. Wpisz kod ręcznie."; }
+}
+async function lookupEAN() {
+  const code = $("ean").value.trim();
+  if (!code) return;
+  let p = eanCache[code];
+  $("eanStatus").textContent = "Szukam…";
+  if (!p) try {
+    const d = await (await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`)).json();
+    if (d.product) p = {name:d.product.product_name_pl || d.product.product_name, category:(d.product.categories||"").split(",")[0]};
+  } catch {}
+  $("pName").value = p?.name || ""; $("pCat").value = p?.category || "";
+  $("eanStatus").textContent = p?.name ? `Znaleziono: ${p.name}` : "Nie znaleziono. Wpisz nazwę ręcznie.";
+}
+function addProduct() {
+  const name = $("pName").value.trim();
+  if (!name) return alert("Wpisz nazwę produktu.");
+  const category = $("pCat").value.trim() || "Inne", ean = $("ean").value.trim();
+  if (ean) eanCache[ean] = {name, category};
+  items.push({id:newId(), name, category, ean, location:$("pLoc").value || "Inne miejsce", qty:Number($("pQty").value) || 1, price:Number($("pPrice").value) || 0, exp:$("pExp").value});
+  save();
+  for (const id of ["pName","pCat","pPrice","pExp","ean"]) $(id).value = "";
+  $("pQty").value = 1; showTab("pantry");
+}
 
-    const AI_MODEL = "gemini-3.5-flash-lite";
-    const DEFAULT_PLACES = [
-      { name: "Półka 1 (Górna)", zone: "" },
-      { name: "Półka 2 (Środkowa)", zone: "Środek" },
-      { name: "Półka 3 (Dolna)", zone: "" },
-      { name: "Strych", zone: "" },
-      { name: "Piwnica", zone: "" },
-      { name: "Inne miejsce", zone: "" }
-    ];
-    const DEFAULT_ITEMS = [
-      { id: 1, name: "Makaron spaghetti", category: "Produkty sypkie", location: "Półka 2 (Środkowa) • Środek", qty: 4, price: 6.50, ean: "" },
-      { id: 2, name: "makaron spaghetti", category: "Produkty sypkie", location: "Strych", qty: 2, price: 5.99, ean: "" },
-      { id: 3, name: "Mleko UHT 3,2%", category: "Napoje", location: "Półka 3 (Dolna)", qty: 6, price: 3.69, ean: "" }
-    ];
+async function receiptCam() {
+  if (stream) return stopCamera();
+  try { await openCamera("rVideo"); $("snap").classList.remove("hidden"); }
+  catch { alert("Brak dostępu do kamery."); }
+}
+function snapPhoto() {
+  const v = $("rVideo"), c = document.createElement("canvas");
+  c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v,0,0);
+  photo = {mime_type:"image/jpeg", data:c.toDataURL("image/jpeg",.85).split(",")[1]};
+  stopCamera(); $("aiStatus").textContent = "Zdjęcie gotowe.";
+}
+function pickFile(input) {
+  const f = input.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { photo = {mime_type:f.type, data:r.result.split(",")[1]}; $("aiStatus").textContent = "Wczytano: " + f.name; };
+  r.readAsDataURL(f);
+}
+async function analyze() {
+  const text = $("rText").value.trim(), status = $("aiStatus");
+  if (!apiKey) return status.textContent = "Najpierw wpisz klucz API w Opcjach.";
+  if (!photo && !text) return status.textContent = "Dodaj zdjęcie lub tekst paragonu.";
+  status.textContent = "Czytam paragon…";
+  const parts = [{text:`Wypisz produkty spożywcze z paragonu jako tablicę JSON [{"name":"","qty":1,"price":0,"category":""}], price to cena za sztukę. ${text}`}];
+  if (photo) parts.push({inline_data:photo});
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {method:"POST", headers:{"Content-Type":"application/json","x-goog-api-key":apiKey}, body:JSON.stringify({contents:[{parts}], generationConfig:{responseMimeType:"application/json"}})});
+    if (!res.ok) throw new Error(res.status);
+    const found = JSON.parse((await res.json()).candidates[0].content.parts.map(p => p.text||"").join(""));
+    const location = $("pLoc").value || "Inne miejsce";
+    if (!found.length) return status.textContent = "Nie znaleziono produktów.";
+    if (!confirm(`Dodać do: ${location}?\n\n` + found.map(p => `${p.name} × ${p.qty||1}`).join("\n"))) return status.textContent = "Anulowano.";
+    found.forEach(p => items.push({id:newId(), name:String(p.name||"Produkt"), category:String(p.category||"Inne"), location, qty:Number(p.qty)||1, price:Number(p.price)||0, ean:""}));
+    save(); photo = null; $("rText").value = "";
+    status.textContent = `Dodano pozycji: ${found.length}`;
+  } catch (e) { status.textContent = "Nie udało się odczytać paragonu. Sprawdź klucz i zdjęcie."; }
+}
 
-    let items = JSON.parse(localStorage.getItem("spizarnia_local_items") || "null") || DEFAULT_ITEMS;
-    let places = normalizePlacesArray(JSON.parse(localStorage.getItem("spizarnia_local_places") || "null") || DEFAULT_PLACES);
-    let eanCache = JSON.parse(localStorage.getItem("spizarnia_local_ean") || "{}");
-    let pcMode = JSON.parse(localStorage.getItem("spizarnia_local_pcmode") || "false");
-    let apiKey = localStorage.getItem("spizarnia_local_apikey") || "";
-    let cloudConfig = JSON.parse(localStorage.getItem("spizarnia_local_cloud") || '{"endpoint":""}');
+function saveCloud() { cloud = {endpoint:$("endpoint").value.trim()}; save(); }
+function saveKey() { apiKey = $("key").value.trim(); localStorage.setItem(K+"apikey", apiKey); }
+async function push() {
+  const s = $("cloudStatus");
+  if (!cloud.endpoint) return s.textContent = "Najpierw wpisz adres chmury.";
+  if (!confirm("Zastąpić dane w chmurze danymi z tego urządzenia?")) return;
+  try {
+    const r = await fetch(cloud.endpoint, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({items, places, eanCache})});
+    s.textContent = r.ok ? "Wysłano." : "Błąd wysyłania: " + r.status;
+  } catch { s.textContent = "Brak połączenia z chmurą."; }
+}
+async function pull() {
+  const s = $("cloudStatus");
+  if (!cloud.endpoint) return s.textContent = "Najpierw wpisz adres chmury.";
+  if (!confirm("Zastąpić dane na tym urządzeniu danymi z chmury?")) return;
+  try {
+    const d = await (await fetch(cloud.endpoint)).json();
+    if (!Array.isArray(d.items)) throw 0;
+    items = d.items;
+    if (Array.isArray(d.places)) places = d.places.map(toPlace);
+    eanCache = d.eanCache || eanCache;
+    save(); render(); s.textContent = "Pobrano.";
+  } catch { s.textContent = "Nie udało się pobrać danych."; }
+}
+function exportJSON() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({items, places, eanCache}, null, 2)], {type:"application/json"}));
+  a.download = `spizarnia-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+function setPc(on) {
+  pc = on; save(); if (on) stopCamera();
+  document.querySelectorAll(".cam").forEach(e => e.classList.toggle("hidden", on));
+}
 
-    let movingItemId = null;
-    let scanningEan = false;
-    let scanTimer = null;
-    let eanStream = null;
-    let receiptStream = null;
-    let zxingReader = null;
-    let receiptBase64 = null;
-    let receiptMime = null;
-
-    function normalize(str) {
-      return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
-    }
-
-    function formatLocation(name, zone = "") {
-      const n = (name || "").trim();
-      const z = (zone || "").trim();
-      if (!n) return "";
-      return z ? `${n} • ${z}` : n;
-    }
-
-    function normalizePlacesArray(rawPlaces) {
-      if (!Array.isArray(rawPlaces)) return [...DEFAULT_PLACES];
-      return rawPlaces.map(p => {
-        if (typeof p === "string") {
-          const parts = p.split(" • ");
-          return { name: parts[0].trim(), zone: (parts[1] || "").trim() };
-        }
-        return { name: (p?.name || "").trim(), zone: (p?.zone || "").trim() };
-      }).filter(p => p.name);
-    }
-
-    function save() {
-      localStorage.setItem("spizarnia_local_items", JSON.stringify(items));
-      localStorage.setItem("spizarnia_local_places", JSON.stringify(places));
-      localStorage.setItem("spizarnia_local_ean", JSON.stringify(eanCache));
-      localStorage.setItem("spizarnia_local_pcmode", JSON.stringify(pcMode));
-    }
-
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify({ items, places, eanCache }, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `spizarnia-kopia-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-    }
-
-    function findPlaceObj(name, zone = "") {
-      const nKey = normalize(name);
-      const zKey = normalize(zone);
-      return places.find(p => normalize(p.name) === nKey && normalize(p.zone) === zKey);
-    }
-
-    function ensurePlace(name, zone = "") {
-      const cleanName = (name || "").trim();
-      const cleanZone = (zone || "").trim();
-      if (!cleanName) return "";
-      let found = findPlaceObj(cleanName, cleanZone);
-      if (!found) {
-        found = { name: cleanName, zone: cleanZone };
-        places.push(found);
-        save();
-      }
-      return formatLocation(found.name, found.zone);
-    }
-
-    function syncPlaceSelects(preferredId = null, selectedVal = null) {
-      items.forEach(i => {
-        if (i.location) {
-          const parts = i.location.split(" • ");
-          const n = parts[0].trim();
-          const z = (parts[1] || "").trim();
-          if (!findPlaceObj(n, z)) {
-            places.push({ name: n, zone: z });
-          }
-        }
-      });
-
-      const formattedPlaces = [...new Set(places.map(p => formatLocation(p.name, p.zone)))];
-
-      ["pLoc", "moveTarget"].forEach(id => {
-        const el = document.getElementById(id);
-        const prev = el.value;
-        el.innerHTML = formattedPlaces.map(p => `<option value="${p}">${p}</option>`).join("");
-        if (formattedPlaces.includes(prev)) el.value = prev;
-      });
-
-      const flt = document.getElementById("locFilter");
-      const prevF = flt.value;
-      flt.innerHTML = '<option value="">Wszystkie miejsca</option>' + formattedPlaces.map(p => `<option value="${p}">${p}</option>`).join("");
-      if (formattedPlaces.includes(prevF)) flt.value = prevF;
-
-      if (preferredId && selectedVal && formattedPlaces.includes(selectedVal)) {
-        document.getElementById(preferredId).value = selectedVal;
-      }
-    }
-
-    function quickCreateLocation(selectId) {
-      const name = prompt("Wpisz nazwę miejsca (np. Półka 1, Strych):");
-      if (!name || !name.trim()) return;
-      const zone = prompt("Opcjonalnie wpisz strefę (np. Lewo, Środek, Prawo) lub zostaw puste:") || "";
-      const saved = ensurePlace(name, zone);
-      syncPlaceSelects(selectId, saved);
-    }
-
-    function addPlaceFromInput() {
-      const nameInp = document.getElementById("newPlaceInput");
-      const zoneInp = document.getElementById("newZoneInput");
-      if (!nameInp.value.trim()) return;
-      const saved = ensurePlace(nameInp.value, zoneInp.value);
-      nameInp.value = "";
-      zoneInp.value = "";
-      syncPlaceSelects("pLoc", saved);
-      renderPlaces();
-    }
-
-    function editPlace(index) {
-      const current = places[index];
-      if (!current) return;
-      const oldFull = formatLocation(current.name, current.zone);
-      const newName = prompt("Edytuj nazwę miejsca:", current.name);
-      if (newName === null || !newName.trim()) return;
-      const newZone = prompt("Edytuj podział/strefę (np. Lewo, Środek, Prawo lub zostaw puste):", current.zone || "");
-      if (newZone === null) return;
-
-      current.name = newName.trim();
-      current.zone = newZone.trim();
-      const newFull = formatLocation(current.name, current.zone);
-
-      items.forEach(item => {
-        if (item.location === oldFull) {
-          item.location = newFull;
-        }
-      });
-
-      save();
-      syncPlaceSelects("pLoc", newFull);
-      renderPlaces();
-      renderPantry();
-    }
-
-    function deletePlace(index) {
-      const target = places[index];
-      if (!target) return;
-      const fullName = formatLocation(target.name, target.zone);
-      const usedCount = items.filter(i => i.location === fullName).length;
-
-      if (usedCount > 0) {
-        const ok = confirm(`W lokalizacji "${fullName}" znajduje się ${usedCount} prod. Usunąć to miejsce z listy? Produkty zachowają swoją dotychczasową etykietę.`);
-        if (!ok) return;
-      }
-
-      places.splice(index, 1);
-      save();
-      syncPlaceSelects();
-      renderPlaces();
-      renderPantry();
-    }
-
-    function renderPlaces() {
-      const box = document.getElementById("placesSummary");
-      if (!box) return;
-      if (!places.length) {
-        box.innerHTML = '<p class="item-meta">Brak miejsc. Dodaj pierwsze miejsce powyżej.</p>';
-        return;
-      }
-      box.innerHTML = places.map((p, idx) => {
-        const full = formatLocation(p.name, p.zone);
-        const count = items.filter(i => i.location === full).length;
-        return `
-          <div class="item">
-            <div>
-              <div class="item-title">${p.name} ${p.zone ? `<span class="badge zone">${p.zone}</span>` : ""}</div>
-              <div class="item-meta">Pozycji w spiżarni: ${count}</div>
-            </div>
-            <div class="row">
-              <button class="violet-soft" onclick="editPlace(${idx})">Edytuj</button>
-              <button class="danger" onclick="deletePlace(${idx})">Usuń</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function showTab(tab) {
-      if (tab !== "add") {
-        stopBarcodeScanner();
-        stopReceiptCamera();
-      }
-      ["pantry", "add", "places", "settings"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
-        document.getElementById("btn-" + t).classList.toggle("active", t === tab);
-      });
-      syncPlaceSelects();
-      if (tab === "pantry") renderPantry();
-      if (tab === "places") renderPlaces();
-      if (tab === "settings") renderSettings();
-    }
-
-    function applyPcMode() {
-      document.querySelectorAll(".camera-only").forEach(el => {
-        el.classList.toggle("hidden", pcMode);
-      });
-      if (pcMode) {
-        stopBarcodeScanner();
-        stopReceiptCamera();
-      }
-    }
-
-    function togglePcMode() {
-      pcMode = document.getElementById("pcModeToggle").checked;
-      save();
-      applyPcMode();
-    }
-
-    function renderSettings() {
-      document.getElementById("pcModeToggle").checked = pcMode;
-      document.getElementById("apiKeyInput").value = apiKey;
-      document.getElementById("cloudEndpointInput").value = cloudConfig.endpoint || "";
-      document.getElementById("apiKeyStatus").textContent = apiKey
-        ? `Klucz API zapisany lokalnie (model: ${AI_MODEL}).`
-        : "Brak zapisanego klucza API.";
-      document.getElementById("cloudStatus").textContent = cloudConfig.endpoint
-        ? "Skonfigurowano wspólny adres chmury."
-        : "Brak podłączonego adresu chmury – dane zapisują się lokalnie na tym urządzeniu.";
-    }
-
-    function saveCloudConfig() {
-      cloudConfig = {
-        endpoint: document.getElementById("cloudEndpointInput").value.trim()
-      };
-      localStorage.setItem("spizarnia_local_cloud", JSON.stringify(cloudConfig));
-      renderSettings();
-    }
-
-    async function syncToCloud() {
-      const status = document.getElementById("cloudStatus");
-      if (!cloudConfig.endpoint) {
-        status.innerHTML = '<span class="badge warn">Najpierw wpisz adres URL chmury.</span>';
-        return;
-      }
-      try {
-        const res = await fetch(cloudConfig.endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ items, places, eanCache })
-        });
-        status.innerHTML = res.ok
-          ? '<span class="badge ok">Wysłano wspólny stan spiżarni do chmury.</span>'
-          : `<span class="badge warn">Błąd wysyłania (${res.status}).</span>`;
-      } catch (e) {
-        status.innerHTML = '<span class="badge warn">Nie udało się połączyć z adresem chmury.</span>';
-      }
-    }
-
-    async function syncFromCloud() {
-      const status = document.getElementById("cloudStatus");
-      if (!cloudConfig.endpoint) {
-        status.innerHTML = '<span class="badge warn">Najpierw wpisz adres URL chmury.</span>';
-        return;
-      }
-      try {
-        const res = await fetch(cloudConfig.endpoint);
-        if (!res.ok) {
-          status.innerHTML = `<span class="badge warn">Błąd pobierania (${res.status}).</span>`;
-          return;
-        }
-        const payload = await res.json();
-        if (Array.isArray(payload.items)) items = payload.items;
-        if (Array.isArray(payload.places)) places = normalizePlacesArray(payload.places);
-        if (payload.eanCache && typeof payload.eanCache === "object") eanCache = payload.eanCache;
-        save();
-        renderPantry();
-        status.innerHTML = '<span class="badge ok">Pobrano i zaktualizowano wspólny stan z chmury.</span>';
-      } catch (e) {
-        status.innerHTML = '<span class="badge warn">Nie udało się pobrać danych z chmury.</span>';
-      }
-    }
-
-    function saveApiKey() {
-      apiKey = document.getElementById("apiKeyInput").value.trim();
-      localStorage.setItem("spizarnia_local_apikey", apiKey);
-      renderSettings();
-    }
-
-    function clearApiKey() {
-      apiKey = "";
-      localStorage.removeItem("spizarnia_local_apikey");
-      renderSettings();
-    }
-
-    function renderPantry() {
-      syncPlaceSelects();
-      const q = normalize(document.getElementById("searchInput").value);
-      const locF = document.getElementById("locFilter").value;
-      const filtered = items.filter(i =>
-        (!q || normalize(i.name).includes(q) || normalize(i.location).includes(q)) &&
-        (!locF || i.location === locF)
-      );
-      const totalVal = filtered.reduce((s, i) => s + i.qty * (i.price || 0), 0);
-      document.getElementById("pantryStats").textContent = `Pozycji: ${filtered.length} • Łączna wartość: ${totalVal.toFixed(2)} zł`;
-      const list = document.getElementById("pantryList");
-      list.innerHTML = filtered.length ? filtered.map(i => {
-        const locParts = (i.location || "").split(" • ");
-        const locBadge = locParts[1]
-          ? `<span class="badge">${locParts[0]}</span> <span class="badge zone">${locParts[1]}</span>`
-          : `<span class="badge">${i.location}</span>`;
-        return `
-        <div class="item">
-          <div>
-            <div class="item-title">${i.name}</div>
-            <div class="item-meta">
-              ${locBadge}
-              ${i.category ? ` • ${i.category}` : ""} • Ilość: <strong>${i.qty}</strong> • Cena: ${(i.price || 0).toFixed(2)} zł
-              ${i.ean ? ` • EAN: ${i.ean}` : ""}
-            </div>
-          </div>
-          <div class="row">
-            <button class="secondary" onclick="openMoveModal(${i.id})">Przenieś</button>
-            <button class="danger" onclick="deleteItem(${i.id})">Usuń</button>
-          </div>
-        </div>`;
-      }).join("") : '<p class="item-meta">Brak produktów pasujących do filtra.</p>';
-    }
-
-    function deleteItem(id) {
-      items = items.filter(i => i.id !== id);
-      save();
-      renderPantry();
-    }
-
-    function openMoveModal(id) {
-      const item = items.find(i => i.id === id);
-      if (!item) return;
-      movingItemId = id;
-      syncPlaceSelects();
-      document.getElementById("moveInfo").textContent = `${item.name} (obecnie: ${item.qty} w: ${item.location})`;
-      document.getElementById("moveQty").value = Math.min(1, item.qty);
-      document.getElementById("moveQty").max = item.qty;
-      document.getElementById("moveModal").classList.remove("hidden");
-    }
-
-    function closeMoveModal() {
-      document.getElementById("moveModal").classList.add("hidden");
-      movingItemId = null;
-    }
-
-    function confirmMove() {
-      const item = items.find(i => i.id === movingItemId);
-      if (!item) return;
-      const moveQty = parseFloat(document.getElementById("moveQty").value);
-      const target = document.getElementById("moveTarget").value;
-      if (!moveQty || moveQty <= 0 || moveQty > item.qty || target === item.location) return;
-      item.qty = Number((item.qty - moveQty).toFixed(2));
-      const existing = items.find(i => normalize(i.name) === normalize(item.name) && i.location === target);
-      if (existing) {
-        existing.qty = Number((existing.qty + moveQty).toFixed(2));
-      } else {
-        items.push({ id: Date.now(), name: item.name, category: item.category, location: target, qty: moveQty, price: item.price, ean: item.ean });
-      }
-      if (item.qty <= 0) items = items.filter(i => i.id !== item.id);
-      save();
-      closeMoveModal();
-      renderPantry();
-    }
-
-    function findDuplicates() {
-      const groups = {};
-      items.forEach(i => {
-        const key = normalize(i.name);
-        if (!groups[key]) groups[key] = [];
-        groups[key].push(i);
-      });
-      const dups = Object.values(groups).filter(g => g.length > 1);
-      const card = document.getElementById("duplicatesCard");
-      const list = document.getElementById("duplicatesList");
-      card.classList.remove("hidden");
-      if (!dups.length) {
-        list.innerHTML = '<span class="badge ok">Brak duplikatów.</span>';
-        return;
-      }
-      list.innerHTML = dups.map(g => {
-        const key = normalize(g[0].name);
-        const total = g.reduce((s, x) => s + x.qty, 0);
-        return `
-          <div class="dup-box">
-            <div><strong>${g[0].name}</strong> (${g.length} wpisy • razem ${total})</div>
-            <div class="item-meta">${g.map(x => `${x.location} (${x.qty})`).join(", ")}</div>
-            <button class="ai-btn" style="margin-top:6px;" onclick="mergeGroup('${key}')">Połącz w jeden wpis</button>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function mergeGroup(key) {
-      const g = items.filter(i => normalize(i.name) === key);
-      if (g.length < 2) return;
-      g[0].qty = Number(g.reduce((s, x) => s + x.qty, 0).toFixed(2));
-      const rem = new Set(g.slice(1).map(x => x.id));
-      items = items.filter(i => !rem.has(i.id));
-      save();
-      findDuplicates();
-      renderPantry();
-    }
-
-    async function toggleBarcodeScanner() {
-      if (scanningEan) { stopBarcodeScanner(); return; }
-      stopReceiptCamera();
-      const video = document.getElementById("barcodeVideo");
-      const status = document.getElementById("eanStatus");
-      try {
-        eanStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" } },
-          audio: false
-        });
-        video.srcObject = eanStream;
-        video.classList.remove("hidden");
-        await video.play();
-        scanningEan = true;
-        document.getElementById("scanBtn").textContent = "Zatrzymaj czytnik";
-        status.textContent = "Czytnik aktywny – skieruj kamerę na kod kreskowy...";
-
-        if ("BarcodeDetector" in window) {
-          const detector = new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"] });
-          scanTimer = setInterval(async () => {
-            if (!scanningEan || video.readyState < 2) return;
-            try {
-              const codes = await detector.detect(video);
-              if (codes && codes.length && codes[0].rawValue) {
-                onBarcodeDetected(codes[0].rawValue.trim());
-              }
-            } catch (_) {}
-          }, 300);
-        } else if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
-          zxingReader = new window.ZXing.BrowserMultiFormatReader();
-          zxingReader.decodeFromVideoElementContinuously(video, (result) => {
-            if (scanningEan && result && result.getText) {
-              onBarcodeDetected(result.getText().trim());
-            }
-          });
-        } else {
-          status.innerHTML = '<span class="badge warn">Przeglądarka nie obsługuje automatycznego dekodowania – wpisz kod ręcznie.</span>';
-        }
-      } catch (e) {
-        status.innerHTML = '<span class="badge warn">Brak dostępu do kamery – wpisz kod ręcznie.</span>';
-      }
-    }
-
-    function onBarcodeDetected(code) {
-      stopBarcodeScanner();
-      document.getElementById("eanInput").value = code;
-      lookupEAN();
-    }
-
-    function stopBarcodeScanner() {
-      scanningEan = false;
-      if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
-      if (zxingReader) {
-        try { zxingReader.reset(); } catch (_) {}
-        zxingReader = null;
-      }
-      if (eanStream) {
-        eanStream.getTracks().forEach(t => t.stop());
-        eanStream = null;
-      }
-      document.getElementById("barcodeVideo").classList.add("hidden");
-      document.getElementById("scanBtn").textContent = "Uruchom czytnik";
-    }
-
-    async function lookupEAN() {
-      const ean = document.getElementById("eanInput").value.trim();
-      const status = document.getElementById("eanStatus");
-      if (!ean) return;
-      if (eanCache[ean]) {
-        document.getElementById("pName").value = eanCache[ean].name;
-        document.getElementById("pCategory").value = eanCache[ean].category || "";
-        status.innerHTML = `<span class="badge ok">Znaleziono w bazie lokalnej (${ean}): ${eanCache[ean].name}</span>`;
-        return;
-      }
-      status.textContent = `Sprawdzam kod ${ean} w Open Food Facts...`;
-      try {
-        const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(ean)}.json`);
-        const data = await res.json();
-        if (data.status === 1 && data.product) {
-          const name = data.product.product_name_pl || data.product.product_name || "Produkt EAN";
-          const cat = (data.product.categories || "").split(",")[0] || "Inne";
-          document.getElementById("pName").value = name;
-          document.getElementById("pCategory").value = cat;
-          eanCache[ean] = { name, category: cat };
-          save();
-          status.innerHTML = `<span class="badge ok">Znaleziono w Open Food Facts: ${name}</span>`;
-        } else {
-          status.innerHTML = '<span class="badge warn">Brak w Open Food Facts – wpisz nazwę poniżej i zapisz.</span>';
-        }
-      } catch (e) {
-        status.innerHTML = '<span class="badge warn">Błąd pobierania z Open Food Facts – wpisz nazwę ręcznie.</span>';
-      }
-    }
-
-    function addProduct() {
-      const name = document.getElementById("pName").value.trim();
-      if (!name) return;
-      const category = document.getElementById("pCategory").value.trim() || "Inne";
-      const qty = parseFloat(document.getElementById("pQty").value) || 1;
-      const price = parseFloat(document.getElementById("pPrice").value) || 0;
-      const location = document.getElementById("pLoc").value || "Inne miejsce";
-      const ean = document.getElementById("eanInput").value.trim();
-      if (ean) eanCache[ean] = { name, category };
-      items.push({ id: Date.now(), name, category, location, qty, price, ean });
-      save();
-      document.getElementById("pName").value = "";
-      document.getElementById("eanInput").value = "";
-      showTab("pantry");
-    }
-
-    async function toggleReceiptCamera() {
-      if (receiptStream) { stopReceiptCamera(); return; }
-      stopBarcodeScanner();
-      try {
-        receiptStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" } },
-          audio: false
-        });
-        const video = document.getElementById("receiptVideo");
-        video.srcObject = receiptStream;
-        video.classList.remove("hidden");
-        document.getElementById("receiptCamControls").classList.remove("hidden");
-      } catch (e) {
-        alert("Brak dostępu do kamery. Możesz wybrać plik zdjęcia lub wpisać tekst paragonu.");
-      }
-    }
-
-    function stopReceiptCamera() {
-      if (receiptStream) {
-        receiptStream.getTracks().forEach(t => t.stop());
-        receiptStream = null;
-      }
-      document.getElementById("receiptVideo").classList.add("hidden");
-      document.getElementById("receiptCamControls").classList.add("hidden");
-    }
-
-    function captureReceiptPhoto() {
-      const video = document.getElementById("receiptVideo");
-      const canvas = document.getElementById("receiptCanvas");
-      canvas.width = video.videoWidth || 640;
-      canvas.height = video.videoHeight || 480;
-      canvas.getContext("2d").drawImage(video, 0, 0);
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
-      receiptMime = "image/jpeg";
-      receiptBase64 = dataUrl.split(",")[1];
-      canvas.classList.remove("hidden");
-      stopReceiptCamera();
-      document.getElementById("aiStatus").textContent = "Zdjęcie paragonu zrobione.";
-    }
-
-    function handleReceiptFile(ev) {
-      const file = ev.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        receiptMime = file.type || "image/jpeg";
-        receiptBase64 = String(reader.result).split(",")[1];
-        document.getElementById("aiStatus").textContent = `Wczytano plik: ${file.name}`;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function extractTextFromResponse(data) {
-      if (data.candidates?.[0]?.content?.parts) {
-        return data.candidates[0].content.parts.map(p => p.text || "").join("");
-      }
-      return "";
-    }
-
-    async function analyzeReceiptWithAI() {
-      const status = document.getElementById("aiStatus");
-      const list = document.getElementById("aiParsedList");
-      const textInput = document.getElementById("receiptText").value.trim();
-
-      if (!apiKey) {
-        status.innerHTML = '<span class="badge warn">Najpierw zapisz klucz API w zakładce Chmura / Opcje.</span>';
-        return;
-      }
-      if (!receiptBase64 && !textInput) {
-        status.innerHTML = '<span class="badge warn">Zrób zdjęcie, wybierz plik albo wklej tekst paragonu.</span>';
-        return;
-      }
-
-      status.textContent = "Analizuję paragon przez AI...";
-      list.innerHTML = "";
-
-      const parts = [{
-        text: `Wyodrębnij produkty spożywcze z tego paragonu i zwróć WYŁĄCZNIE poprawną tablicę JSON (bez markdowna, bez dodatkowego tekstu) w formacie: [{"name":"Nazwa","qty":1,"price":5.99,"category":"Kategoria"}]. Jeśli jest tekst poniżej, użyj go:\n${textInput}`
-      }];
-      if (receiptBase64) {
-        parts.push({ inline_data: { mime_type: receiptMime || "image/jpeg", data: receiptBase64 } });
-      }
-
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts }] })
-        });
-        const data = await res.json();
-        const raw = extractTextFromResponse(data).replace(/```json|```/g, "").trim();
-        const parsed = JSON.parse(raw);
-
-        if (!Array.isArray(parsed) || !parsed.length) {
-          status.innerHTML = '<span class="badge warn">Nie znaleziono produktów na paragonie.</span>';
-          return;
-        }
-
-        const defaultLoc = document.getElementById("pLoc").value || "Inne miejsce";
-        parsed.forEach(p => {
-          items.push({
-            id: Date.now() + Math.floor(Math.random() * 10000),
-            name: String(p.name || "Produkt").trim(),
-            category: String(p.category || "Inne").trim(),
-            location: defaultLoc,
-            qty: Number(p.qty) || 1,
-            price: Number(p.price) || 0,
-            ean: ""
-          });
-        });
-        save();
-        status.innerHTML = `<span class="badge ok">Dodano ${parsed.length} pozycji do: ${defaultLoc}</span>`;
-        list.innerHTML = parsed.map(p => `<div class="badge" style="margin:2px;">${p.name} (${p.qty || 1} szt.)</div>`).join(" ");
-        renderPantry();
-      } catch (e) {
-        status.innerHTML = '<span class="badge warn">Błąd analizy AI. Sprawdź klucz API i jakość zdjęcia.</span>';
-      }
-    }
-
-    applyPcMode();
-    renderPantry();
-  </script>
+$("pc").checked = pc; $("key").value = apiKey; $("endpoint").value = cloud.endpoint;
+setPc(pc); render();
+</script>
 </body>
 </html>
