@@ -9,33 +9,18 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 <style>
-:root{
-  --bg:#f3f1e9;
-  --card:#fcfbf7;
-  --moss:#2f4a36;
-  --sage:#e7ebdd;
-  --text:#232a22;
-  --muted:#626a5c;
-  --line:#d9d6c8;
-  --clay:#8a4b22;
-  --claybg:#f4e6d4;
-  --wood:#b58a5a;
-  --wood-light:#efe4d3;
-  --wood-dark:#7d5832;
-}
-*,*::before,*::after{box-sizing:border-box;font-family:'Alegreya Sans',system-ui,sans-serif}
-body{margin:0;background:var(--bg);color:var(--text);font-size:16px;padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
-header{background:var(--moss);color:#fff;padding:14px 18px;border-bottom:4px solid var(--wood)}
+:root{--bg:#f3f1e9;--card:#fcfbf7;--moss:#2f4a36;--sage:#e7ebdd;--text:#232a22;--muted:#626a5c;--line:#d9d6c8;--clay:#8a4b22;--claybg:#f4e6d4}
+*{box-sizing:border-box;font-family:'Alegreya Sans',system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font-size:16px;padding-bottom:calc(env(safe-area-inset-bottom) + 80px)}
+header{color:#fff;padding:14px 18px;text-shadow:0 1px 2px #0008;background:repeating-linear-gradient(178deg,#0000 0 7px,#3a22101f 7px 9px,#0000 9px 17px,#ffffff0d 17px 18px),#765034;border-bottom:4px solid #54371f}
+#list .card{border-bottom:8px solid #9a7250;border-radius:10px 10px 4px 4px}
 h1,h2,h3{font-family:Alegreya,Georgia,serif;margin:0}
-h1{font-size:23px}
-h2{font-size:19px;color:var(--moss);margin:20px 2px 8px}
-h3{font-size:18px;margin-bottom:10px}
-main{max-width:740px;margin:auto;padding:12px}
+h1{font-size:23px}h2{font-size:19px;color:var(--moss);margin:20px 2px 6px}h3{font-size:18px;margin-bottom:10px}
+main{max-width:720px;margin:auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 input,select,textarea{font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);max-width:100%}
 .row>input,.row>select{flex:1;min-width:130px}
-input[type=checkbox]{flex:0;min-width:0}
 textarea{width:100%}
 button{border:1px solid var(--moss);border-radius:8px;padding:10px 14px;font-size:15px;font-weight:700;background:var(--moss);color:#fff;cursor:pointer}
 button.alt{background:transparent;color:var(--moss);border-color:var(--line)}
@@ -50,33 +35,27 @@ button.warn{background:var(--claybg);color:var(--clay);border-color:var(--claybg
 .qty b{min-width:30px;text-align:center;font-size:20px}
 .qty button{width:38px;height:38px;padding:0}
 .link{background:none;border:0;color:var(--moss);padding:6px 10px 0 0;text-decoration:underline;font-weight:500}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:4}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;background:none;border:0;border-top:3px solid transparent;border-radius:0;color:var(--muted);padding:13px 2px}
-nav button.active{color:var(--moss);border-top-color:var(--wood)}
+nav button.active{color:var(--moss);border-top-color:var(--moss)}
 .modal-bg{position:fixed;inset:0;background:#1c2a1fa0;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
-.modal{width:100%;max-width:440px;max-height:90vh;overflow:auto}
-video,canvas,img.preview{width:100%;max-height:260px;object-fit:contain;border-radius:8px;margin-bottom:8px;border:1px solid var(--line);background:#fff}
+.modal{width:100%;max-width:400px}
+video,canvas{width:100%;max-height:260px;border-radius:8px;margin-bottom:8px}
+:root{--wood:repeating-linear-gradient(90deg,#0000 0 46px,#3f24102e 46px 48px),repeating-linear-gradient(178deg,#a9774a 0 5px,#9c6b40 5px 9px,#b08052 9px 15px)}
+header{background:var(--wood);text-shadow:0 1px 3px #000a;border-bottom:4px solid #6e4527}
+h2+.card{border-style:solid;border-image:var(--wood) 7;border-width:0 0 7px}
+#preview{max-width:100%;max-height:300px;border-radius:8px;display:block;margin-bottom:8px}
+.draft{border-bottom:1px solid var(--line);padding:10px 0}
+.draft label{flex:1;min-width:90px;font-size:13px;color:var(--muted)}.draft label input{width:100%}
 .hidden{display:none!important}
-.place-block{border-left:4px solid var(--wood);padding-left:12px;margin:14px 0}
-.section-block{background:var(--wood-light);border:1px solid #dcc7a8;border-radius:8px;padding:10px;margin:8px 0}
-.section-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
-.section-row input{flex:1;min-width:120px}
-.section-tag{display:inline-block;background:var(--wood);color:#fff;font-weight:700;border-radius:6px;padding:3px 9px;margin:2px 4px 2px 0;font-size:13px}
-.wood-badge{display:inline-block;background:var(--wood-light);color:var(--wood-dark);border:1px solid var(--wood);border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700}
 </style>
 </head>
 <body>
 <header><h1>Spiżarnia Domowa</h1></header>
 <main>
 <section id="tab-pantry">
-  <div class="row">
-    <input id="q" type="search" placeholder="Szukaj produktu, miejsca lub strefy" oninput="renderPantry()">
-    <select id="locFilter" onchange="renderPantry()"></select>
-  </div>
-  <div class="row">
-    <button onclick="showTab('add')">Dodaj produkt</button>
-    <button class="alt" onclick="findDuplicates()">Znajdź duplikaty</button>
-  </div>
+  <div class="row"><input id="q" type="search" placeholder="Szukaj produktu lub miejsca" oninput="renderPantry()"><select id="locFilter" onchange="renderPantry()"></select></div>
+  <div class="row"><button onclick="showTab('add')">Dodaj produkt</button><button class="alt" onclick="findDuplicates()">Znajdź duplikaty</button></div>
   <div id="dups" class="card hidden"></div>
   <div id="stats" class="meta"></div>
   <div id="list"></div>
@@ -85,67 +64,37 @@ video,canvas,img.preview{width:100%;max-height:260px;object-fit:contain;border-r
 <section id="tab-add" class="hidden">
   <div class="card">
     <h3>Kod kreskowy</h3>
-    <div class="row">
-      <input id="ean" inputmode="numeric" placeholder="Kod EAN">
-      <button onclick="lookupEAN()">Sprawdź kod</button>
-      <button class="alt cam" onclick="scan()">Skanuj kamerą</button>
-    </div>
+    <div class="row"><input id="ean" inputmode="numeric" placeholder="Kod EAN"><button onclick="lookupEAN()">Sprawdź kod</button><button class="alt" onclick="scan()">Skanuj kamerą</button></div>
     <video id="eanVideo" class="hidden" playsinline muted></video>
     <div id="eanStatus" class="meta"></div>
   </div>
-
   <div class="card">
     <h3>Nowy produkt</h3>
-    <div class="row">
-      <input id="pName" placeholder="Nazwa produktu">
-      <input id="pCat" placeholder="Kategoria">
-    </div>
-    <div class="row">
-      <input id="pQty" type="number" min="0.1" step="0.1" value="1" aria-label="Ilość">
-      <input id="pPrice" type="number" min="0" step="0.01" placeholder="Cena za sztukę (zł)">
-    </div>
+    <div class="row"><input id="pName" placeholder="Nazwa produktu"><input id="pCat" placeholder="Kategoria"></div>
+    <div class="row"><input id="pQty" type="number" min="0.1" step="0.1" value="1" aria-label="Ilość"><input id="pPrice" type="number" min="0" step="0.01" placeholder="Cena za sztukę (zł)"></div>
     <label class="row meta">Termin ważności <input id="pExp" type="date"></label>
-    <div class="row">
-      <select id="pLoc"></select>
-      <select id="pSection"></select>
-      <button class="alt" onclick="newPlace('pLoc','pSection')">Nowe miejsce</button>
-    </div>
+    <div class="row"><select id="pLoc"></select><button class="alt" onclick="newPlace('pLoc')">Nowe miejsce</button></div>
     <button onclick="addProduct()">Zapisz produkt</button>
   </div>
-
   <div class="card">
-    <h3>Paragon (AI)</h3>
-    <div class="row">
-      <button class="alt cam" onclick="receiptCam()">Włącz/wyłącz kamerę</button>
-      <input type="file" accept="image/*" onchange="pickFile(this)">
-    </div>
+    <h3>Paragon</h3>
+    <div class="row"><button class="alt" onclick="receiptCam()">Włącz/wyłącz kamerę</button><input type="file" accept="image/*" onchange="pickFile(this)"></div>
     <video id="rVideo" class="hidden" autoplay playsinline muted></video>
     <button id="snap" class="hidden" onclick="snapPhoto()">Zrób zdjęcie</button>
-    <img id="rPreview" class="preview hidden" alt="Podgląd paragonu">
+    <img id="preview" class="hidden" alt="Zdjęcie paragonu">
     <textarea id="rText" rows="3" placeholder="Lub wklej tekst paragonu"></textarea>
-    <div class="row">
-      <button onclick="analyze()">Odczytaj paragon</button>
-      <button type="button" class="alt" onclick="clearReceiptPhoto()">Wyczyść zdjęcie</button>
-    </div>
+    <label class="meta" for="recLoc">Dokąd dodać</label>
+    <div class="row"><select id="recLoc"></select></div>
+    <div class="row"><button onclick="analyze(false)">Odczytaj i sprawdź</button><button class="alt" onclick="analyze(true)">Odczytaj i dodaj wszystko</button></div>
     <div id="aiStatus" class="meta" role="status"></div>
+    <div id="review"></div>
   </div>
 </section>
 
 <section id="tab-places" class="hidden">
   <div class="card">
-    <h3>Miejsca i strefy (np. Lewo, Środek, Prawo)</h3>
-    <div class="row">
-      <input id="newName" placeholder="Miejsce, np. Półka 1">
-      <input id="newSection" list="zoneList" placeholder="Sekcja (np. Lewo, Środek, Prawo)">
-      <datalist id="zoneList">
-        <option value="Lewo"></option>
-        <option value="Środek"></option>
-        <option value="Prawo"></option>
-        <option value="Góra"></option>
-        <option value="Dół"></option>
-      </datalist>
-      <button onclick="addPlace()">Dodaj miejsce</button>
-    </div>
+    <h3>Miejsca i strefy</h3>
+    <div class="row"><input id="newName" placeholder="Miejsce, np. Półka 1"><input id="newZone" placeholder="Sekcje po przecinku: Lewo, Prawo"><button onclick="addPlace()">Dodaj miejsce</button></div>
     <div id="places"></div>
   </div>
 </section>
@@ -159,10 +108,11 @@ video,canvas,img.preview{width:100%;max-height:260px;object-fit:contain;border-r
   </div>
   <div class="card">
     <h3>Klucz API Gemini</h3>
-    <div class="row"><input id="key" type="password" placeholder="Zapisywany tylko na tym urządzeniu" onchange="saveKey()"></div>
-    <p class="meta">Klucz jest przechowywany lokalnie w przeglądarce. Jeśli przeglądarka blokuje połączenia do Google API, sprawdź blokady reklam/tarcz (np. Brave Shields) i połączenie z internetem.</p>
+    <div class="row"><input id="key" type="password" placeholder="Zapisywany tylko na tym urządzeniu" oninput="saveKey()"></div>
   </div>
-  <div class="card"><button class="alt" onclick="exportJSON()">Pobierz kopię JSON</button></div>
+  <div class="card">
+    <button class="alt" onclick="exportJSON()">Pobierz kopię JSON</button>
+  </div>
 </section>
 </main>
 
@@ -170,13 +120,8 @@ video,canvas,img.preview{width:100%;max-height:260px;object-fit:contain;border-r
   <h3>Przenieś produkt</h3>
   <p id="moveInfo" class="meta"></p>
   <div class="row"><input id="moveQty" type="number" min="0.1" step="0.1" aria-label="Ile przenieść"></div>
-  <div class="row">
-    <select id="moveTo"></select>
-    <select id="moveSectionTo"></select>
-    <button class="alt" onclick="newPlace('moveTo','moveSectionTo')">Nowe miejsce</button>
-  </div>
-  <button onclick="move()">Przenieś</button>
-  <button class="alt" onclick="$('modal').classList.add('hidden')">Anuluj</button>
+  <div class="row"><select id="moveTo"></select><button class="alt" onclick="newPlace('moveTo')">Nowe miejsce</button></div>
+  <button onclick="move()">Przenieś</button> <button class="alt" onclick="$('modal').classList.add('hidden')">Anuluj</button>
 </div></div>
 
 <nav>
@@ -188,83 +133,43 @@ video,canvas,img.preview{width:100%;max-height:260px;object-fit:contain;border-r
 
 <script>
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
-
-const MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash-lite"];
-const K = "spizarnia_local_";
+const MODEL = "gemini-3.5-flash-lite", K = "spizarnia_local_";
 const $ = id => document.getElementById(id);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(K+k)) ?? d; } catch { return d; } };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const norm = s => String(s||"").toLowerCase().replace(/ł/g,"l").normalize("NFD").replace(/[^a-z0-9]/g,"");
+const full = p => p.zone ? `${p.name} • ${p.zone}` : p.name;
+const toPlace = p => { if (typeof p === "string") { const [name, zone=""] = p.split(" • "); return {name, zone}; } return {name:p.name, zone:p.zone||""}; };
+const round = n => Math.round(n*100)/100;
 const newId = () => Date.now()*1000 + Math.floor(Math.random()*1000);
-const asPlace = p => typeof p === "string"
-  ? {name:p, sections:[]}
-  : {name:p.name, sections:[...new Set([...(Array.isArray(p.sections)?p.sections:[]), ...(p.zone?[p.zone]:[])])]};
 
 let items = load("items", []);
-let places = load("places", ["Półka 1","Półka 2","Półka 3","Strych","Piwnica","Inne miejsce"]).map(asPlace);
-let eanCache = load("ean", {});
-let cloud = load("cloud", {endpoint:""});
+let places = load("places", ["Półka 1","Półka 2","Półka 3","Strych","Piwnica","Inne miejsce"]).map(toPlace);
+let eanCache = load("ean", {}), cloud = load("cloud", {endpoint:""});
 let apiKey = localStorage.getItem(K+"apikey") || "";
 let moving, stream, timer, reader, photo;
 
 function save() {
   for (const [k,v] of Object.entries({items, places, ean:eanCache, cloud})) localStorage.setItem(K+k, JSON.stringify(v));
 }
-function placeLabel(p, section="") {
-  const n = String(p?.name || p || "").trim();
-  const s = String(section || "").trim();
-  return s ? `${n} • ${s}` : n;
-}
-function splitLocation(value) {
-  const [name, ...rest] = String(value||"").split(" • ");
-  return {name: (name||"").trim(), section: rest.join(" • ").trim()};
-}
-function getPlace(name) {
-  return places.find(p => norm(p.name) === norm(name));
-}
-function sectionsFor(name) {
-  return getPlace(name)?.sections || [];
-}
-function fillSectionSelect(selectId, placeId, selected="") {
-  const el = $(selectId);
-  const place = getPlace($(placeId).value);
-  const sections = place?.sections || [];
-  el.innerHTML = '<option value="">Bez sekcji</option>' + sections.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
-  if (sections.includes(selected)) el.value = selected;
-}
 function fillSelects() {
-  items.forEach(i => {
-    const loc = splitLocation(i.location);
-    if (loc.name && !getPlace(loc.name)) {
-      places.push({name: loc.name, sections: loc.section ? [loc.section] : []});
-    } else if (loc.section && getPlace(loc.name) && !sectionsFor(loc.name).includes(loc.section)) {
-      getPlace(loc.name).sections.push(loc.section);
-    }
-  });
-  const opts = places.map(p => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join("");
-  for (const id of ["pLoc", "moveTo", "locFilter"]) {
+  items.forEach(i => { if (i.location && !places.some(p => full(p) === i.location)) places.push(toPlace(i.location)); });
+  const opts = places.map(p => `<option value="${esc(full(p))}">${esc(full(p))}</option>`).join("");
+  for (const id of ["pLoc","moveTo","recLoc","locFilter"]) {
     const el = $(id), old = el.value;
     el.innerHTML = (id === "locFilter" ? '<option value="">Wszystkie miejsca</option>' : "") + opts;
-    if (places.some(p => p.name === old)) el.value = old;
+    if (places.some(p => full(p) === old)) el.value = old;
   }
-  fillSectionSelect("pSection", "pLoc");
-  fillSectionSelect("moveSectionTo", "moveTo");
 }
 function showTab(t) {
   stopCamera();
-  for (const n of ["pantry", "add", "places", "settings"]) {
+  for (const n of ["pantry","add","places","settings"]) {
     $("tab-"+n).classList.toggle("hidden", n !== t);
     $("btn-"+n).classList.toggle("active", n === t);
   }
   render();
 }
-function render() {
-  fillSelects();
-  renderPantry();
-  renderPlaces();
-}
-$("pLoc").addEventListener("change", () => fillSectionSelect("pSection", "pLoc"));
-$("moveTo").addEventListener("change", () => fillSectionSelect("moveSectionTo", "moveTo"));
+function render() { fillSelects(); renderPantry(); renderPlaces(); }
 
 function expiry(i) {
   if (!i.exp) return "";
@@ -272,248 +177,127 @@ function expiry(i) {
   const date = i.exp.split("-").reverse().join(".");
   return days < 0 ? `<span class="alert">Po terminie (${date})</span>` : days <= 14 ? `<span class="alert">Zużyj do ${date}</span>` : `Ważne do ${date}`;
 }
-
 function renderPantry() {
   const q = norm($("q").value), loc = $("locFilter").value;
-  const shown = items.filter(i => {
-    const x = splitLocation(i.location);
-    return (!q || norm(i.name + i.location + i.category).includes(q)) && (!loc || x.name === loc);
-  });
-  const value = shown.reduce((s, i) => s + i.qty * (i.price || 0), 0);
+  const shown = items.filter(i => (!q || norm(i.name+i.location).includes(q)) && (!loc || i.location === loc));
+  const value = shown.reduce((s,i) => s + i.qty*(i.price||0), 0);
   $("stats").textContent = `Pozycji: ${shown.length}, wartość: ${value.toFixed(2)} zł`;
-
   const groups = {};
-  shown.sort((a, b) => (a.exp || "9").localeCompare(b.exp || "9")).forEach(i => (groups[i.location || "Inne miejsce"] ||= []).push(i));
-
-  $("list").innerHTML = Object.keys(groups).sort().map(g => {
-    const locParts = splitLocation(g);
-    const secHeader = locParts.section ? ` <span class="wood-badge">${esc(locParts.section)}</span>` : "";
-    return `<h2>${esc(locParts.name || g)}${secHeader}</h2><div class="card">` +
-      groups[g].map(i => {
-        const itemLoc = splitLocation(i.location);
-        const secBadge = itemLoc.section ? `<span class="wood-badge">${esc(itemLoc.section)}</span>` : "";
-        return `
-        <div class="item">
-          <div>
-            <div class="name">${esc(i.name)}</div>
-            <div class="meta">${[secBadge, esc(i.category), i.price ? i.price.toFixed(2)+" zł" : "", expiry(i), i.qty <= 0 ? '<span class="alert">Skończyło się</span>' : ""].filter(Boolean).join(" • ")}</div>
-            <button class="link" onclick="openMove(${Number(i.id)})">Przenieś</button>
-            <button class="link" onclick="removeItem(${Number(i.id)})">Usuń</button>
-          </div>
-          <div class="qty">
-            <button class="alt" aria-label="Mniej" onclick="change(${Number(i.id)},-1)">−</button>
-            <b>${Number(i.qty)}</b>
-            <button class="alt" aria-label="Więcej" onclick="change(${Number(i.id)},1)">+</button>
-          </div>
-        </div>`;
-      }).join("") + `</div>`;
-  }).join("") || '<p class="meta">Nic tu nie ma. Dodaj produkt lub zmień filtr.</p>';
+  shown.sort((a,b) => (a.exp||"9").localeCompare(b.exp||"9")).forEach(i => (groups[i.location] ||= []).push(i));
+  $("list").innerHTML = Object.keys(groups).sort().map(g => `<h2>${esc(g)}</h2><div class="card">${groups[g].map(i => `
+    <div class="item">
+      <div>
+        <div class="name">${esc(i.name)}</div>
+        <div class="meta">${[esc(i.category), i.price ? i.price.toFixed(2)+" zł" : "", expiry(i), i.qty <= 0 ? '<span class="alert">Skończyło się</span>' : ""].filter(Boolean).join(", ")}</div>
+        <button class="link" onclick="openMove(${Number(i.id)})">Przenieś</button><button class="link" onclick="removeItem(${Number(i.id)})">Usuń</button>
+      </div>
+      <div class="qty"><button class="alt" aria-label="Mniej" onclick="change(${Number(i.id)},-1)">−</button><b>${Number(i.qty)}</b><button class="alt" aria-label="Więcej" onclick="change(${Number(i.id)},1)">+</button></div>
+    </div>`).join("")}</div>`).join("") || '<p class="meta">Nic tu nie ma. Dodaj produkt lub zmień filtr.</p>';
 }
-
-function change(id, d) {
-  const i = items.find(x => x.id === id);
-  if (!i) return;
-  i.qty = Math.max(0, Math.round((i.qty + d) * 100) / 100);
-  save();
-  renderPantry();
-}
+function change(id, d) { const i = items.find(x => x.id === id); i.qty = Math.max(0, round(i.qty+d)); save(); renderPantry(); }
 function removeItem(id) {
   const i = items.find(x => x.id === id);
-  if (!i || !confirm(`Usunąć „${i.name}”?`)) return;
-  items = items.filter(x => x !== i);
-  save();
-  renderPantry();
+  if (!confirm(`Usunąć „${i.name}”?`)) return;
+  items = items.filter(x => x !== i); save(); renderPantry();
 }
 
-function ensurePlace(name, initialSection="") {
-  name = String(name || "").trim().replace(/•/g, "");
-  if (!name) return "";
-  let p = getPlace(name);
-  if (!p) {
-    p = {name, sections: []};
-    places.push(p);
-  }
-  const section = String(initialSection || "").trim().replace(/•/g, "");
-  if (section && !p.sections.some(s => norm(s) === norm(section))) {
-    p.sections.push(section);
-  }
-  save();
-  return p.name;
+function ensurePlace(name, zone) {
+  const p = {name:name.replace(/•/g,"").trim(), zone:(zone||"").replace(/•/g,"").trim()};
+  const found = places.find(x => norm(x.name) === norm(p.name) && norm(x.zone) === norm(p.zone));
+  if (!found) { places.push(p); save(); }
+  return full(found || p);
 }
-function newPlace(placeSelectId, sectionSelectId) {
-  const name = prompt("Nazwa miejsca (np. Półka 1, Strych):");
+function newPlace(sel) {
+  const name = prompt("Nazwa miejsca:");
   if (!name?.trim()) return;
-  const section = prompt("Sekcja / strefa (np. Lewo, Środek, Prawo - opcjonalnie):") || "";
-  const value = ensurePlace(name, section);
-  fillSelects();
-  $(placeSelectId).value = value;
-  fillSectionSelect(sectionSelectId, placeSelectId, section.trim());
+  const value = addSections(name, prompt("Sekcje po przecinku (opcjonalnie):") || "");
+  fillSelects(); $(sel).value = value;
+}
+function addSections(name, list) {
+  const zones = list.split(",").map(z => z.trim()).filter(Boolean);
+  const added = (zones.length ? zones : [""]).map(z => ensurePlace(name, z));
+  if (zones.length) places = places.filter(p => p.zone || norm(p.name) !== norm(name) || items.some(i => i.location === full(p)));
+  save(); return added[0];
 }
 function addPlace() {
-  const name = $("newName").value.trim();
-  if (!name) return alert("Wpisz nazwę miejsca.");
-  const sec = $("newSection").value.trim();
-  ensurePlace(name, sec);
-  $("newName").value = "";
-  $("newSection").value = "";
-  render();
-}
-function renderPlaces() {
-  $("places").innerHTML = places.map((p, n) => `
-    <div class="place-block">
-      <div class="item">
-        <div>
-          <div class="name">${esc(p.name)}</div>
-          <div class="meta">Pozycji: ${items.filter(i => splitLocation(i.location).name === p.name).length} • Sekcji: ${p.sections.length}</div>
-        </div>
-        <div>
-          <button class="alt" onclick="editPlace(${n})">Edytuj</button>
-          <button class="warn" onclick="deletePlace(${n})">Usuń</button>
-        </div>
-      </div>
-      <div class="section-block">
-        <div class="section-row"><strong>Sekcje / strefy:</strong></div>
-        ${p.sections.map((s, j) => `
-          <div class="section-row">
-            <span class="section-tag">${esc(s)}</span>
-            <button class="link" onclick="editSection(${n},${j})">Zmień</button>
-            <button class="link" onclick="deleteSection(${n},${j})">Usuń</button>
-          </div>
-        `).join("") || '<div class="meta" style="margin-bottom:6px;">Brak sekcji – możesz dodać np. Lewo, Środek lub Prawo.</div>'}
-        <div class="section-row" style="margin-bottom:0;">
-          <input id="sec-${n}" list="zoneList" placeholder="Nowa sekcja (np. Lewo, Prawo)" onkeydown="if(event.key==='Enter') addSection(${n})">
-          <button class="alt" onclick="addSection(${n})">Dodaj sekcję</button>
-        </div>
-      </div>
-    </div>
-  `).join("");
-}
-function editPlace(n) {
-  const p = places[n], old = p.name;
-  const name = prompt("Nazwa miejsca:", p.name);
-  if (!name?.trim()) return;
-  p.name = name.trim().replace(/•/g, "");
-  items.forEach(i => {
-    const x = splitLocation(i.location);
-    if (x.name === old) i.location = placeLabel(p, x.section);
-  });
-  save();
-  render();
-}
-function deletePlace(n) {
-  const p = places[n];
-  if (items.some(i => splitLocation(i.location).name === p.name)) return alert("Najpierw przenieś produkty z tego miejsca.");
-  if (!confirm("Usunąć to miejsce i jego sekcje?")) return;
-  places.splice(n, 1);
-  save();
-  render();
+  if (!$("newName").value.trim()) return;
+  addSections($("newName").value, $("newZone").value);
+  $("newName").value = $("newZone").value = ""; render();
 }
 function addSection(n) {
-  const p = places[n], input = $(`sec-${n}`);
-  const name = input.value.trim().replace(/•/g, "");
-  if (!name) return;
-  if (p.sections.some(s => norm(s) === norm(name))) return alert("Taka sekcja już istnieje.");
-  p.sections.push(name);
-  input.value = "";
-  save();
-  render();
+  const list = prompt(`Nowe sekcje w „${places[n].name}” (po przecinku):`);
+  if (!list?.trim()) return;
+  addSections(places[n].name, list); render();
 }
-function editSection(n, j) {
-  const p = places[n], old = p.sections[j];
-  const name = prompt("Nazwa sekcji:", old);
+function renderPlaces() {
+  const groups = {};
+  places.forEach((p,n) => (groups[p.name] ||= []).push(n));
+  $("places").innerHTML = Object.entries(groups).map(([name,ids]) => `<div class="item" style="display:block"><div class="name">${esc(name)}</div>${ids.map(n => `<div class="item"><div>${esc(places[n].zone || "Bez sekcji")}<div class="meta">Pozycji: ${items.filter(i => i.location === full(places[n])).length}</div></div><div><button class="alt" onclick="editPlace(${n})">Edytuj</button> <button class="warn" onclick="deletePlace(${n})">Usuń</button></div></div>`).join("")}<button class="link" onclick="addSection(${ids[0]})">+ Dodaj sekcję</button></div>`).join("");
+}
+function editPlace(n) {
+  const p = places[n], old = full(p);
+  const name = prompt("Nazwa miejsca:", p.name);
   if (!name?.trim()) return;
-  const next = name.trim().replace(/•/g, "");
-  if (p.sections.some((s, k) => k !== j && norm(s) === norm(next))) return alert("Taka sekcja już istnieje.");
-  p.sections[j] = next;
-  items.forEach(i => {
-    const x = splitLocation(i.location);
-    if (x.name === p.name && x.section === old) i.location = placeLabel(p, next);
-  });
-  save();
-  render();
+  const zone = prompt("Strefa:", p.zone);
+  if (zone === null) return;
+  p.name = name.trim(); p.zone = zone.trim();
+  items.forEach(i => { if (i.location === old) i.location = full(p); });
+  save(); render();
 }
-function deleteSection(n, j) {
-  const p = places[n], section = p.sections[j];
-  if (items.some(i => {
-    const x = splitLocation(i.location);
-    return x.name === p.name && x.section === section;
-  })) return alert("Najpierw przenieś produkty z tej sekcji.");
-  if (!confirm(`Usunąć sekcję „${section}”?`)) return;
-  p.sections.splice(j, 1);
-  save();
-  render();
+function deletePlace(n) {
+  if (items.some(i => i.location === full(places[n]))) return alert("Najpierw przenieś produkty z tego miejsca.");
+  if (!confirm("Usunąć to miejsce?")) return;
+  places.splice(n,1); save(); render();
 }
 
 function openMove(id) {
   moving = items.find(i => i.id === id);
-  if (!moving) return;
   $("moveInfo").textContent = `${moving.name}: ${moving.qty} w ${moving.location}`;
   $("moveQty").value = Math.min(1, moving.qty);
-  const x = splitLocation(moving.location);
-  fillSelects();
-  $("moveTo").value = x.name;
-  fillSectionSelect("moveSectionTo", "moveTo", x.section);
   $("modal").classList.remove("hidden");
 }
 function move() {
-  const n = Number($("moveQty").value);
-  const to = placeLabel(getPlace($("moveTo").value) || {name: $("moveTo").value}, $("moveSectionTo").value);
+  const n = Number($("moveQty").value), to = $("moveTo").value;
   if (!(n > 0 && n <= moving.qty) || to === moving.location) return alert("Sprawdź ilość i miejsce docelowe.");
-  const same = items.find(i => i !== moving && norm(i.name) === norm(moving.name) && i.location === to && (i.exp || "") === (moving.exp || ""));
-  if (same) same.qty = Math.round((same.qty + n) * 100) / 100;
-  else items.push({...moving, id: newId(), qty: n, location: to});
-  moving.qty = Math.round((moving.qty - n) * 100) / 100;
+  const same = items.find(i => norm(i.name) === norm(moving.name) && i.location === to && (i.exp||"") === (moving.exp||""));
+  if (same) same.qty = round(same.qty+n); else items.push({...moving, id:newId(), qty:n, location:to});
+  moving.qty = round(moving.qty-n);
   if (moving.qty <= 0) items = items.filter(i => i !== moving);
-  save();
-  $("modal").classList.add("hidden");
-  renderPantry();
+  save(); $("modal").classList.add("hidden"); renderPantry();
 }
 
 function findDuplicates() {
   const g = {};
   items.forEach(i => (g[norm(i.name)] ||= []).push(i));
-  const d = Object.entries(g).filter(([, a]) => a.length > 1);
+  const d = Object.entries(g).filter(([,a]) => new Set(a.map(x => x.location)).size > 1 || new Set(a.map(x => x.exp||"")).size < a.length);
   $("dups").classList.remove("hidden");
-  $("dups").innerHTML = (d.map(([k, a]) => `
-    <div class="item">
-      <div>
-        <div class="name">${esc(a[0].name)}</div>
-        <div class="meta">${a.map(x => `${esc(x.location)}: ${Number(x.qty)}`).join(", ")}</div>
-      </div>
-      <button class="alt" onclick="merge('${k}')">Połącz</button>
-    </div>
-  `).join("") || "Brak duplikatów.") + `<button class="link" onclick="$('dups').classList.add('hidden')">Zamknij</button>`;
+  $("dups").innerHTML = (d.map(([k,a],n) => {
+    const best = [...a].sort((x,y) => y.qty - x.qty)[0].location;
+    return `<div class="draft"><div class="name">${esc(a[0].name)}</div><div class="meta">${a.map(x => `${esc(x.location)}: ${Number(x.qty)}`).join(", ")}</div><label class="meta">Gdzie połączyć?</label><div class="row"><select id="dup${n}">${places.map(p => `<option ${full(p) === best ? "selected" : ""}>${esc(full(p))}</option>`).join("")}</select><button onclick="merge('${k}', $('dup${n}').value)">Połącz tutaj</button></div></div>`;
+  }).join("") || "Brak duplikatów.") + `<button class="link" onclick="$('dups').classList.add('hidden')">Zamknij</button>`;
 }
-function merge(key) {
-  const seen = {}, before = items.length;
+// Przenosi wpisy do wybranego miejsca; różne terminy ważności zostają osobno
+function merge(key, location) {
+  const seen = {};
   items = items.filter(i => {
     if (norm(i.name) !== key) return true;
-    const k = i.location + "|" + (i.exp || "");
+    i.location = location;
+    const k = i.exp || "";
     if (!seen[k]) return seen[k] = i;
-    seen[k].qty = Math.round((seen[k].qty + i.qty) * 100) / 100;
-    return false;
+    seen[k].qty = round(seen[k].qty + i.qty); return false;
   });
-  if (before === items.length) alert("Te wpisy mają różne miejsca lub terminy. Użyj „Przenieś”.");
-  save();
-  renderPantry();
-  findDuplicates();
+  save(); renderPantry(); findDuplicates();
 }
 
 function stopCamera() {
-  clearInterval(timer);
-  reader?.reset();
-  reader = null;
-  stream?.getTracks().forEach(t => t.stop());
-  stream = null;
-  for (const id of ["eanVideo", "rVideo", "snap"]) $(id).classList.add("hidden");
+  clearInterval(timer); reader?.reset(); reader = null;
+  stream?.getTracks().forEach(t => t.stop()); stream = null;
+  for (const id of ["eanVideo","rVideo","snap"]) $(id).classList.add("hidden");
 }
 async function openCamera(id) {
   stopCamera();
-  stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}});
-  const v = $(id);
-  v.srcObject = stream;
-  v.classList.remove("hidden");
-  await v.play();
+  stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+  const v = $(id); v.srcObject = stream; v.classList.remove("hidden"); await v.play();
   return v;
 }
 async function scan() {
@@ -522,18 +306,13 @@ async function scan() {
     const v = await openCamera("eanVideo");
     const found = code => { stopCamera(); $("ean").value = code; lookupEAN(); };
     if ("BarcodeDetector" in window) {
-      const det = new BarcodeDetector({formats: ["ean_13", "ean_8", "upc_a", "upc_e"]});
-      timer = setInterval(async () => {
-        const c = await det.detect(v).catch(() => []);
-        if (c[0] && stream) found(c[0].rawValue);
-      }, 300);
+      const det = new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});
+      timer = setInterval(async () => { const c = await det.detect(v).catch(()=>[]); if (c[0] && stream) found(c[0].rawValue); }, 300);
     } else {
       reader = new ZXing.BrowserMultiFormatReader();
       reader.decodeFromVideoElementContinuously(v, r => { if (r && stream) found(r.getText()); });
     }
-  } catch {
-    $("eanStatus").textContent = "Nie udało się uruchomić skanera. Wpisz kod ręcznie.";
-  }
+  } catch { $("eanStatus").textContent = "Nie udało się uruchomić skanera. Wpisz kod ręcznie."; }
 }
 async function lookupEAN() {
   const code = $("ean").value.trim();
@@ -542,16 +321,9 @@ async function lookupEAN() {
   $("eanStatus").textContent = "Szukam…";
   if (!p) try {
     const d = await (await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`)).json();
-    if (d.product) {
-      p = {
-        name: d.product.product_name_pl || d.product.product_name,
-        category: (d.product.categories || "").split(",")[0]
-      };
-      if (p.name) { eanCache[code] = p; save(); }
-    }
+    if (d.product) p = {name:d.product.product_name_pl || d.product.product_name, category:(d.product.categories||"").split(",")[0]};
   } catch {}
-  $("pName").value = p?.name || "";
-  $("pCat").value = p?.category || "";
+  $("pName").value = p?.name || ""; $("pCat").value = p?.category || "";
   $("eanStatus").textContent = p?.name ? `Znaleziono: ${p.name}` : "Nie znaleziono. Wpisz nazwę ręcznie.";
 }
 function addProduct() {
@@ -559,172 +331,90 @@ function addProduct() {
   if (!name) return alert("Wpisz nazwę produktu.");
   const category = $("pCat").value.trim() || "Inne", ean = $("ean").value.trim();
   if (ean) eanCache[ean] = {name, category};
-  const location = placeLabel(getPlace($("pLoc").value) || {name: $("pLoc").value || "Inne miejsce"}, $("pSection").value);
-  items.push({
-    id: newId(),
-    name,
-    category,
-    ean,
-    location,
-    qty: Number($("pQty").value) || 1,
-    price: Number($("pPrice").value) || 0,
-    exp: $("pExp").value
-  });
+  items.push({id:newId(), name, category, ean, location:$("pLoc").value || "Inne miejsce", qty:Number($("pQty").value) || 1, price:Number($("pPrice").value) || 0, exp:$("pExp").value});
   save();
-  for (const id of ["pName", "pCat", "pPrice", "pExp", "ean"]) $(id).value = "";
-  $("pQty").value = 1;
-  showTab("pantry");
+  for (const id of ["pName","pCat","pPrice","pExp","ean"]) $(id).value = "";
+  $("pQty").value = 1; showTab("pantry");
 }
 
-function setReceiptPreview(dataUrl) {
-  const img = $("rPreview");
-  img.src = dataUrl;
-  img.classList.remove("hidden");
-}
-function clearReceiptPhoto() {
-  photo = null;
-  const img = $("rPreview");
-  img.src = "";
-  img.classList.add("hidden");
-  $("aiStatus").textContent = "Zdjęcie wyczyszczone.";
-}
 async function receiptCam() {
   if (stream) return stopCamera();
-  try {
-    await openCamera("rVideo");
-    $("snap").classList.remove("hidden");
-  } catch {
-    alert("Brak dostępu do kamery. Możesz wybrać plik lub wkleić tekst.");
-  }
+  try { await openCamera("rVideo"); $("snap").classList.remove("hidden"); }
+  catch { alert("Brak dostępu do kamery."); }
+}
+let found = [];
+function setPhoto(src, w, h) {
+  const k = Math.min(1, 2000/Math.max(w,h)), c = document.createElement("canvas");
+  c.width = w*k; c.height = h*k; c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+  const url = c.toDataURL("image/jpeg",.85);
+  photo = {mime_type:"image/jpeg", data:url.split(",")[1]};
+  $("preview").src = url; $("preview").classList.remove("hidden");
+  found = []; renderReview();
 }
 function snapPhoto() {
-  const v = $("rVideo"), c = document.createElement("canvas");
-  c.width = v.videoWidth || 640;
-  c.height = v.videoHeight || 480;
-  c.getContext("2d").drawImage(v, 0, 0);
-  const dataUrl = c.toDataURL("image/jpeg", 0.85);
-  photo = {mime_type: "image/jpeg", data: dataUrl.split(",")[1]};
-  setReceiptPreview(dataUrl);
-  stopCamera();
-  $("aiStatus").textContent = "Zdjęcie gotowe.";
+  const v = $("rVideo");
+  if (!v.videoWidth) return $("aiStatus").textContent = "Kamera jeszcze się uruchamia.";
+  setPhoto(v, v.videoWidth, v.videoHeight); stopCamera(); $("aiStatus").textContent = "Zdjęcie gotowe.";
 }
 function pickFile(input) {
   const f = input.files[0];
   if (!f) return;
-  const r = new FileReader();
-  r.onload = () => {
-    const dataUrl = String(r.result);
-    photo = {mime_type: f.type || "image/jpeg", data: dataUrl.split(",")[1]};
-    setReceiptPreview(dataUrl);
-    $("aiStatus").textContent = "Wczytano: " + f.name;
-  };
-  r.readAsDataURL(f);
+  photo = null; found = []; renderReview(); $("preview").classList.add("hidden");
+  const img = new Image();
+  img.onload = () => { setPhoto(img, img.width, img.height); URL.revokeObjectURL(img.src); $("aiStatus").textContent = "Wczytano: " + f.name; };
+  img.onerror = () => $("aiStatus").textContent = "Nie można otworzyć zdjęcia. Użyj JPG lub PNG.";
+  img.src = URL.createObjectURL(f); input.value = "";
 }
-
-function parseJsonArrayLoose(raw) {
-  const cleaned = String(raw || "").replace(/```json|```/gi, "").trim();
-  try {
-    return JSON.parse(cleaned);
-  } catch {
-    const start = cleaned.indexOf("[");
-    const end = cleaned.lastIndexOf("]");
-    if (start !== -1 && end !== -1 && end > start) {
-      return JSON.parse(cleaned.slice(start, end + 1));
-    }
-    throw new Error("Model nie zwrócił poprawnego JSON-a.");
-  }
-}
-
-async function callGeminiWithFallback(parts) {
-  let lastErr = null;
-  for (const model of MODELS) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    try {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-          contents: [{parts}],
-          generationConfig: {temperature: 0.1}
-        })
-      });
-      const payload = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const msg = payload?.error?.message || `Błąd HTTP ${res.status}`;
-        lastErr = new Error(`${model}: ${msg}`);
-        if (res.status === 404) continue;
-        throw lastErr;
-      }
-      const raw = payload?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
-      if (!raw) throw new Error(`${model}: pusta odpowiedź modelu.`);
-      return parseJsonArrayLoose(raw);
-    } catch (e) {
-      if (e.name === "TypeError" && String(e.message).toLowerCase().includes("fetch")) {
-        throw new Error("Brak połączenia z serwerem Google (sprawdź internet, VPN lub blokady w przeglądarce, np. Brave Shields).");
-      }
-      lastErr = e;
-      if (!String(e.message).includes("404")) throw e;
-    }
-  }
-  throw lastErr || new Error("Nie udało się połączyć z modelem AI.");
-}
-
-async function analyze() {
+const num = v => Number(String(v ?? "").replace(",", ".")) || 0;
+let busy = false;
+async function analyze(addAll) {
+  if (busy) return;
   const text = $("rText").value.trim(), status = $("aiStatus");
   if (!apiKey) return status.textContent = "Najpierw wpisz klucz API w Opcjach.";
   if (!photo && !text) return status.textContent = "Dodaj zdjęcie lub tekst paragonu.";
-  status.textContent = "Czytam paragon…";
-
-  const parts = [{
-    text: `Odczytaj paragon i zwróć wyłącznie tablicę JSON obiektów o polach name, qty, price, category. qty ma być liczbą, price to cena za sztukę. Nie dodawaj tekstu poza JSON.\nTreść paragonu:\n${text}`
-  }];
-  if (photo) {
-    parts.push({inline_data: {mime_type: photo.mime_type, data: photo.data}});
-  }
-
+  busy = true; status.textContent = "Czytam paragon…"; found = []; renderReview();
+  const parts = [{text:`Wypisz produkty spożywcze z paragonu jako tablicę JSON [{"name":"","qty":1,"price":0,"category":""}], price to cena za sztukę. ${text}`}];
+  if (photo) parts.push({inline_data:photo});
   try {
-    const found = await callGeminiWithFallback(parts);
-    if (!Array.isArray(found)) throw new Error("Odpowiedź modelu nie jest tablicą produktów.");
-    const location = placeLabel(getPlace($("pLoc").value) || {name: $("pLoc").value || "Inne miejsce"}, $("pSection").value);
-    if (!found.length) return status.textContent = "Nie znaleziono produktów na paragonie.";
-    if (!confirm(`Dodać do: ${location}?\n\n` + found.map(p => `${p.name} × ${p.qty || 1}`).join("\n"))) {
-      return status.textContent = "Anulowano.";
-    }
-    found.forEach(p => items.push({
-      id: newId(),
-      name: String(p.name || "Produkt").trim(),
-      category: String(p.category || "Inne").trim(),
-      location,
-      qty: Number(p.qty) || 1,
-      price: Number(p.price) || 0,
-      ean: ""
-    }));
-    save();
-    clearReceiptPhoto();
-    $("rText").value = "";
-    renderPantry();
-    status.textContent = `Dodano pozycji: ${found.length}`;
-  } catch (e) {
-    status.textContent = `Nie udało się odczytać paragonu: ${e.message}`;
-  }
+    const ask = model => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {method:"POST", headers:{"Content-Type":"application/json","x-goog-api-key":apiKey}, body:JSON.stringify({contents:[{parts}], generationConfig:{responseMimeType:"application/json"}})});
+    let res = await ask(MODEL);
+    if (res.status === 404 || res.status === 503) res = await ask("gemini-3.1-flash-lite");
+    const data = await res.json();
+    if (!res.ok) throw new Error(`${res.status}: ${data.error?.message || "błąd API"}`);
+    const raw = (data.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || "").join("").replace(/```json|```/g,"").trim();
+    if (!raw) throw new Error("Pusta odpowiedź modelu " + (data.candidates?.[0]?.finishReason || data.promptFeedback?.blockReason || ""));
+    const json = JSON.parse(raw);
+    found = (Array.isArray(json) ? json : Object.values(json).find(Array.isArray) || []).filter(Boolean)
+      .map(p => ({name:String(p.name||"Produkt"), category:String(p.category||"Inne"), qty:num(p.qty)||1, price:num(p.price)}));
+    if (!found.length) return status.textContent = "Nie znaleziono produktów.";
+    if (addAll) addFound(); else { renderReview(); status.textContent = "Sprawdź i popraw pozycje:"; }
+  } catch (e) { status.textContent = "Błąd: " + e.message; }
+  finally { busy = false; }
+}
+function renderReview() {
+  const field = (n, key, label, number) => `<label>${label}<input ${number ? 'inputmode="decimal"' : ""} value="${esc(found[n][key])}" oninput="found[${n}].${key} = ${number ? "num(this.value)" : "this.value"}"></label>`;
+  $("review").innerHTML = found.length ? found.map((p,n) => `<div class="draft"><div class="row">${field(n,"name","Nazwa")}</div><div class="row">${field(n,"qty","Ilość",true)}${field(n,"price","Cena za szt.",true)}${field(n,"category","Kategoria")}</div><button class="link" onclick="found.splice(${n},1); renderReview()">Usuń pozycję</button></div>`).join("") + `<div class="row"><button class="alt" onclick="found.push({name:'',category:'Inne',qty:1,price:0}); renderReview()">Dodaj pozycję</button><button onclick="addFound()">Dodaj do spiżarni</button></div>` : "";
+}
+function addFound() {
+  const location = $("recLoc").value || "Inne miejsce";
+  const good = found.filter(p => p.name.trim() && p.qty > 0);
+  if (!good.length || (good.length < found.length && !confirm("Pozycje bez nazwy lub ilości zostaną pominięte. Kontynuować?"))) return;
+  good.forEach(p => items.push({...p, name:p.name.trim(), id:newId(), location, ean:""}));
+  save(); found = []; photo = null; renderReview();
+  $("rText").value = ""; $("preview").classList.add("hidden");
+  $("aiStatus").textContent = `Dodano pozycji: ${good.length} (${location})`;
 }
 
-function saveCloud() { cloud = {endpoint: $("endpoint").value.trim()}; save(); }
-function saveKey() { apiKey = $("key").value.trim(); localStorage.setItem(K+"apikey", apiKey); }
+function saveCloud() { cloud = {endpoint:$("endpoint").value.trim()}; save(); }
+function saveKey() { apiKey = $("key").value.replace(/["'\s]/g,""); localStorage.setItem(K+"apikey", apiKey); }
 async function push() {
   const s = $("cloudStatus");
   if (!cloud.endpoint) return s.textContent = "Najpierw wpisz adres chmury.";
   if (!confirm("Zastąpić dane w chmurze danymi z tego urządzenia?")) return;
   try {
-    const r = await fetch(cloud.endpoint, {
-      method: "POST",
-      headers: {"Content-Type": "text/plain;charset=utf-8"},
-      body: JSON.stringify({items, places, eanCache})
-    });
+    const r = await fetch(cloud.endpoint, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({items, places, eanCache})});
     s.textContent = r.ok ? "Wysłano." : "Błąd wysyłania: " + r.status;
-  } catch {
-    s.textContent = "Brak połączenia z chmurą.";
-  }
+  } catch { s.textContent = "Brak połączenia z chmurą."; }
 }
 async function pull() {
   const s = $("cloudStatus");
@@ -732,27 +422,20 @@ async function pull() {
   if (!confirm("Zastąpić dane na tym urządzeniu danymi z chmury?")) return;
   try {
     const d = await (await fetch(cloud.endpoint)).json();
-    if (!Array.isArray(d.items)) throw new Error();
+    if (!Array.isArray(d.items)) throw 0;
     items = d.items;
-    if (Array.isArray(d.places)) places = d.places.map(asPlace);
+    if (Array.isArray(d.places)) places = d.places.map(toPlace);
     eanCache = d.eanCache || eanCache;
-    save();
-    render();
-    s.textContent = "Pobrano.";
-  } catch {
-    s.textContent = "Nie udało się pobrać danych.";
-  }
+    save(); render(); s.textContent = "Pobrano.";
+  } catch { s.textContent = "Nie udało się pobrać danych."; }
 }
 function exportJSON() {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({items, places, eanCache}, null, 2)], {type: "application/json"}));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({items, places, eanCache}, null, 2)], {type:"application/json"}));
   a.download = `spizarnia-${new Date().toISOString().slice(0,10)}.json`;
   a.click();
-  URL.revokeObjectURL(a.href);
 }
-
-$("key").value = apiKey;
-$("endpoint").value = cloud.endpoint;
+$("key").value = apiKey; $("endpoint").value = cloud.endpoint;
 render();
 </script>
 </body>
