@@ -53,7 +53,7 @@ video,canvas{width:100%;max-height:260px;border-radius:8px;margin-bottom:8px}
 <header><h1>Spiżarnia Domowa</h1></header>
 <main>
 <section id="tab-pantry">
-  <div class="row"><input id="q" type="search" placeholder="Szukaj produktu lub miejsca" oninput="renderPantry()"><select id="locFilter" onchange="renderPantry()"></select></div>
+  <div class="row"><input id="q" type="search" placeholder="Szukaj produktu, miejsca lub sekcji" oninput="renderPantry()"><select id="locFilter" onchange="renderPantry()"></select></div>
   <div class="row"><button onclick="showTab('add')">Dodaj produkt</button><button class="alt" onclick="findDuplicates()">Znajdź duplikaty</button></div>
   <div id="dups" class="card hidden"></div>
   <div id="stats" class="meta"></div>
@@ -90,7 +90,7 @@ video,canvas{width:100%;max-height:260px;border-radius:8px;margin-bottom:8px}
   <div class="card">
     <h3>Miejsca i strefy</h3>
     <div class="row"><input id="newName" placeholder="Miejsce, np. Lodówka"><button onclick="addPlace()">Dodaj miejsce</button></div>
-    <div class="row"><input id="newSection" placeholder="Pierwsza sekcja (opcjonalnie)"></div>
+    <div class="row"><input id="newSection" placeholder="Pierwsza sekcja (np. Lewo, Środek, Prawo)"></div>
     <div id="places"></div>
   </div>
 </section>
@@ -133,7 +133,6 @@ const $ = id => document.getElementById(id);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(K+k)) ?? d; } catch { return d; } };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const norm = s => String(s||"").toLowerCase().replace(/ł/g,"l").normalize("NFD").replace(/[^a-z0-9]/g,"");
-const full = p => p.name;
 const newId = () => Date.now()*1000 + Math.floor(Math.random()*1000);
 const asPlace = p => typeof p === "string" ? {name:p, sections:[]} : {name:p.name, sections:[...new Set([...(Array.isArray(p.sections)?p.sections:[]), ...(p.zone?[p.zone]:[])])]};
 
@@ -199,11 +198,19 @@ function renderPantry() {
   $("stats").textContent=`Pozycji: ${shown.length}, wartość: ${value.toFixed(2)} zł`;
   const groups={};
   shown.sort((a,b)=>(a.exp||"9").localeCompare(b.exp||"9")).forEach(i=>(groups[i.location]||=[]).push(i));
-  $("list").innerHTML=Object.keys(groups).sort().map(g=>`<h2>${esc(g)}</h2><div class="card">${groups[g].map(i=>`
-    <div class="item"><div><div class="name">${esc(i.name)}</div>
-    <div class="meta">${[esc(i.category),i.price?i.price.toFixed(2)+" zł":"",expiry(i),i.qty<=0?'<span class="alert">Skończyło się</span>':""].filter(Boolean).join(", ")}</div>
-    <button class="link" onclick="openMove(${Number(i.id)})">Przenieś</button><button class="link" onclick="removeItem(${Number(i.id)})">Usuń</button></div>
-    <div class="qty"><button class="alt" aria-label="Mniej" onclick="change(${Number(i.id)},-1)">−</button><b>${Number(i.qty)}</b><button class="alt" aria-label="Więcej" onclick="change(${Number(i.id)},1)">+</button></div></div>`).join("")}</div>`).join("")||'<p class="meta">Nic tu nie ma. Dodaj produkt lub zmień filtr.</p>';
+  $("list").innerHTML=Object.keys(groups).sort().map(g=>{
+    const grpLoc=splitLocation(g);
+    const heading=grpLoc.section?`${esc(grpLoc.name)} <span class="meta">• ${esc(grpLoc.section)}</span>`:esc(grpLoc.name);
+    return `<h2>${heading}</h2><div class="card">${groups[g].map(i=>{
+      const x=splitLocation(i.location);
+      const secLabel=x.section?`Sekcja: ${esc(x.section)}`:"";
+      return `
+      <div class="item"><div><div class="name">${esc(i.name)}</div>
+      <div class="meta">${[secLabel,esc(i.category),i.price?i.price.toFixed(2)+" zł":"",expiry(i),i.qty<=0?'<span class="alert">Skończyło się</span>':""].filter(Boolean).join(" • ")}</div>
+      <button class="link" onclick="openMove(${Number(i.id)})">Przenieś</button><button class="link" onclick="removeItem(${Number(i.id)})">Usuń</button></div>
+      <div class="qty"><button class="alt" aria-label="Mniej" onclick="change(${Number(i.id)},-1)">−</button><b>${Number(i.qty)}</b><button class="alt" aria-label="Więcej" onclick="change(${Number(i.id)},1)">+</button></div></div>`;
+    }).join("")}</div>`;
+  }).join("")||'<p class="meta">Nic tu nie ma. Dodaj produkt lub zmień filtr.</p>';
 }
 function change(id,d){const i=items.find(x=>x.id===id);i.qty=Math.max(0,Math.round((i.qty+d)*100)/100);save();renderPantry();}
 function removeItem(id){const i=items.find(x=>x.id===id);if(!confirm(`Usunąć „${i.name}”?`))return;items=items.filter(x=>x!==i);save();renderPantry();}
@@ -370,11 +377,11 @@ async function analyze() {
   try {
     const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{
       method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":apiKey},
-      body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:"application/json",temperature:0.1}})
+      body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:0.1}})
     });
     const payload=await res.json();
     if(!res.ok)throw new Error(payload?.error?.message||`Błąd API ${res.status}`);
-    const raw=payload?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("");
+    const raw=(payload?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"").replace(/```json|```/gi,"").trim();
     if(!raw)throw new Error("Model nie zwrócił treści. Sprawdź, czy odpowiedź nie została zablokowana.");
     const found=JSON.parse(raw);
     if(!Array.isArray(found))throw new Error("Odpowiedź modelu nie jest tablicą produktów.");
