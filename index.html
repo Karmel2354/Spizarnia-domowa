@@ -8,6 +8,23 @@
   <title>Spiżarnia Domowa – PWA i Chmura</title>
   <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Alegreya:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap');
+:root{
+  --bg:#f3f1e9; --bg-grad:none; --card:#fcfbf7;
+  --primary:#2f4a36; --primary-light:#8a9a6b;
+  --violet:#4f6b4a; --violet-soft:#e7ebdd;
+  --accent:#eeeee3; --text:#232a22; --muted:#646b5e;
+  --border:#dcd9cb; --warn-bg:#f4e6d4; --warn-txt:#7a4520;
+  --radius:10px; --shadow:none;
+}
+*{font-family:'Alegreya Sans',system-ui,sans-serif}
+h1,h3,.item-title{font-family:Alegreya,Georgia,serif}
+header,button,button.ai-btn{background:var(--primary);box-shadow:none}
+header{border:0}
+header h1::before{box-shadow:none}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px var(--primary-light)}
+.badge,.badge.zone{border-color:var(--border)}
+.tabs button.active{background:transparent}
     :root {
       --bg: #f6f8f7;
       --bg-grad: radial-gradient(circle at top right, rgba(124, 58, 237, 0.08), transparent 45%),
