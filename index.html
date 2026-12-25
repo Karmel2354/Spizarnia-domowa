@@ -3,88 +3,198 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#2c4a3e" />
+  <meta name="theme-color" content="#0f2922" />
   <link rel="manifest" href="./manifest.json" />
   <title>Spiżarnia Domowa – PWA i Chmura</title>
   <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
   <style>
     :root {
-      --bg: #f4f7f5;
-      --card: #ffffff;
-      --primary: #2c4a3e;
-      --accent: #e8f0ec;
-      --text: #1f2924;
-      --muted: #5a6b62;
-      --border: #d0d8d3;
-      --warn-bg: #fdf3dc;
-      --warn-txt: #8a5a00;
-      --ok-bg: #e2f2e7;
-      --ok-txt: #1e6b3a;
-      --danger-bg: #fbe4e4;
-      --danger-txt: #9b1c1c;
+      --bg: #f6f8f7;
+      --bg-grad: radial-gradient(circle at top right, rgba(124, 58, 237, 0.08), transparent 45%),
+                 radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.09), transparent 45%);
+      --card: rgba(255, 255, 255, 0.92);
+      --primary: #0f3d2e;       /* głęboka zieleń */
+      --primary-light: #10b981; /* neonowa zieleń / akcent */
+      --violet: #7c3aed;        /* futurystyczny fiolet */
+      --violet-soft: #f3e8ff;
+      --accent: #e6f4ee;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: rgba(15, 61, 46, 0.12);
+      --warn-bg: #fef3c7;
+      --warn-txt: #92400e;
+      --ok-bg: #d1fae5;
+      --ok-txt: #065f46;
+      --danger-bg: #fee2e2;
+      --danger-txt: #991b1b;
+      --radius: 16px;
+      --shadow: 0 8px 24px -8px rgba(15, 61, 46, 0.10), 0 0 0 1px rgba(124, 58, 237, 0.04);
     }
-    *, *::before, *::after { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }    body {
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
       margin: 0;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
       color: var(--text);
-      padding-bottom: calc(env(safe-area-inset-bottom) + 92px);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 96px);
+      min-height: 100vh;
     }
+
     header {
-      background: var(--primary);
+      background: linear-gradient(135deg, #0b221b 0%, var(--primary) 55%, #4c1d95 100%);
       color: #fff;
-      padding: 14px 16px;
+      padding: 16px 18px;
       position: sticky;
       top: 0;
       z-index: 20;
+      box-shadow: 0 6px 20px rgba(11, 34, 27, 0.22);
+      border-bottom: 1px solid rgba(167, 139, 250, 0.25);
     }
-    header h1 { margin: 0; font-size: 18px; }
-    header p { margin: 2px 0 0; font-size: 12px; opacity: 0.88; }
-    main { max-width: 960px; margin: 0 auto; padding: 12px; }
+    header h1 {
+      margin: 0;
+      font-size: 19px;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    header h1::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      box-shadow: 0 0 10px var(--primary-light), 0 0 18px var(--violet);
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 11px;
+      letter-spacing: 0.4px;
+      opacity: 0.85;
+      color: #d1fae5;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 12px;
+    }
+
     .card {
       background: var(--card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    h3 {
+      margin-top: 0;
+      font-size: 15px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input, select, textarea {
+      padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    input, select, textarea {
-      padding: 9px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
       font-size: 14px;
       background: #fff;
       color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    input[type="text"], input[type="number"], input[type="password"], input[type="url"], select { flex: 1; min-width: 120px; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--violet);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+    }
+    input[type="text"], input[type="number"], input[type="password"], input[type="url"], select {
+      flex: 1;
+      min-width: 120px;
+    }
+
     button {
       border: none;
-      border-radius: 8px;
-      padding: 9px 12px;
+      border-radius: 12px;
+      padding: 10px 14px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary) 0%, #14533f 100%);
       color: #fff;
+      transition: transform 0.12s, box-shadow 0.2s, opacity 0.2s;
+      box-shadow: 0 4px 12px rgba(15, 61, 46, 0.18);
     }
-    button.secondary { background: var(--accent); color: var(--primary); border: 1px solid var(--border); }
-    button.warn { background: var(--warn-bg); color: var(--warn-txt); border: 1px solid #ecd59b; }
-    button.danger { background: var(--danger-bg); color: var(--danger-txt); }
+    button:active { transform: scale(0.97); }
+    button.ai-btn {
+      background: linear-gradient(135deg, var(--violet) 0%, #5b21b6 100%);
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.28);
+    }
+    button.secondary {
+      background: var(--accent);
+      color: var(--primary);
+      border: 1px solid rgba(15, 61, 46, 0.15);
+      box-shadow: none;
+    }
+    button.violet-soft {
+      background: var(--violet-soft);
+      color: var(--violet);
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      box-shadow: none;
+    }
+    button.warn {
+      background: var(--warn-bg);
+      color: var(--warn-txt);
+      border: 1px solid #fcd34d;
+      box-shadow: none;
+    }
+    button.danger {
+      background: var(--danger-bg);
+      color: var(--danger-txt);
+      box-shadow: none;
+    }
+
     .badge {
       display: inline-block;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
       background: var(--accent);
       color: var(--primary);
+      border: 1px solid rgba(16, 185, 129, 0.25);
     }
-    .badge.ok { background: var(--ok-bg); color: var(--ok-txt); }
-    .badge.warn { background: var(--warn-bg); color: var(--warn-txt); }
+    .badge.zone {
+      background: var(--violet-soft);
+      color: var(--violet);
+      border-color: rgba(124, 58, 237, 0.25);
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok-txt); border-color: transparent; }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-txt); border-color: transparent; }
+
     .item {
       border-bottom: 1px solid var(--border);
-      padding: 10px 0;
+      padding: 12px 0;
       display: flex;
       justify-content: space-between;
       gap: 10px;
@@ -92,46 +202,78 @@
       align-items: center;
     }
     .item:last-child { border-bottom: none; }
-    .item-title { font-weight: 700; font-size: 15px; }
-    .item-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .item-title { font-weight: 700; font-size: 15px; color: #0f172a; }
+    .item-meta { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+
     .tabs {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: #fff;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       display: flex;
       z-index: 30;
       padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -4px 20px rgba(15, 61, 46, 0.06);
     }
     .tabs button {
       flex: 1;
       background: transparent;
       color: var(--muted);
       border-radius: 0;
-      padding: 12px 4px;
+      padding: 13px 4px;
       font-size: 12px;
+      box-shadow: none;
+      border-top: 3px solid transparent;
     }
     .tabs button.active {
-      color: var(--primary);
-      border-top: 3px solid var(--primary);
-      background: var(--accent);
+      color: var(--violet);
+      border-top: 3px solid var(--violet);
+      background: linear-gradient(180deg, rgba(124, 58, 237, 0.09) 0%, transparent 100%);
     }
+
     .hidden { display: none !important; }
-    .dup-box { border-left: 4px solid #d49b00; background: #fffdf5; padding: 10px; border-radius: 8px; margin-bottom: 8px; }
+
+    .dup-box {
+      border-left: 4px solid var(--violet);
+      background: var(--violet-soft);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.45);
+      background: rgba(11, 34, 27, 0.55);
+      backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 50;
       padding: 16px;
     }
-    .modal { background: #fff; border-radius: 14px; padding: 16px; width: 100%; max-width: 420px; }
-    video, canvas { width: 100%; max-height: 260px; border-radius: 8px; background: #111; margin-top: 8px; }
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 18px;
+      width: 100%;
+      max-width: 420px;
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    video, canvas {
+      width: 100%;
+      max-height: 260px;
+      border-radius: 12px;
+      background: #0b221b;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -143,16 +285,16 @@
   <main>
     <section id="tab-pantry">
       <div class="card">
-        <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
-          <input type="text" id="searchInput" placeholder="Szukaj produktu lub miejsca..." oninput="renderPantry()" />
-          <select id="locFilter" onchange="renderPantry()" style="max-width: 210px;">
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <input type="text" id="searchInput" placeholder="Szukaj produktu, miejsca lub strefy..." oninput="renderPantry()" />
+          <select id="locFilter" onchange="renderPantry()" style="max-width: 230px;">
             <option value="">Wszystkie miejsca</option>
           </select>
         </div>
         <div class="row">
           <button class="warn" onclick="findDuplicates()">Szukaj duplikatów</button>
-          <button class="secondary" onclick="showTab('add')">+ Skanuj / Paragon AI</button>
-          <button class="secondary" onclick="showTab('places')">Miejsca / Strych</button>
+          <button class="ai-btn" onclick="showTab('add')">+ Skanuj / Paragon AI</button>
+          <button class="violet-soft" onclick="showTab('places')">Miejsca / Strefy</button>
           <button class="secondary" onclick="exportJSON()">Kopia JSON</button>
         </div>
       </div>
@@ -166,26 +308,26 @@
       </div>
 
       <div class="card">
-        <div id="pantryStats" class="item-meta" style="margin-bottom: 8px;"></div>
+        <div id="pantryStats" class="item-meta" style="margin-bottom: 8px; font-weight: 600;"></div>
         <div id="pantryList"></div>
       </div>
     </section>
 
     <section id="tab-add" class="hidden">
       <div class="card">
-        <h3 style="margin-top:0;">Czytnik kodów kreskowych (EAN)</h3>
+        <h3>Czytnik kodów kreskowych (EAN)</h3>
         <p class="item-meta">Skieruj kamerę na kod kreskowy lub wpisz go ręcznie. Sprawdza <strong>Open Food Facts</strong> oraz Twoją lokalną bazę.</p>
         <div class="row">
           <input type="text" id="eanInput" placeholder="Kod EAN, np. 5900120001053" />
           <button onclick="lookupEAN()">Sprawdź kod</button>
-          <button class="secondary camera-only" id="scanBtn" onclick="toggleBarcodeScanner()">Uruchom czytnik</button>
+          <button class="violet-soft camera-only" id="scanBtn" onclick="toggleBarcodeScanner()">Uruchom czytnik</button>
         </div>
         <video id="barcodeVideo" class="hidden" playsinline muted></video>
         <div id="eanStatus" class="item-meta" style="margin-top:8px;"></div>
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0;">Dodaj produkt</h3>
+        <h3>Dodaj produkt</h3>
         <div class="row" style="margin-bottom:8px;">
           <input type="text" id="pName" placeholder="Nazwa produktu" />
           <input type="text" id="pCategory" placeholder="Kategoria (np. Sypkie)" />
@@ -194,18 +336,18 @@
           <input type="number" id="pQty" placeholder="Ilość" value="1" min="0.1" step="0.1" />
           <input type="number" id="pPrice" placeholder="Cena jedn. (zł)" min="0" step="0.01" />
         </div>
-        <div class="row" style="margin-bottom:8px;">
+        <div class="row" style="margin-bottom:10px;">
           <select id="pLoc"></select>
-          <button type="button" class="secondary" onclick="quickCreateLocation('pLoc')">+ Nowe miejsce</button>
+          <button type="button" class="violet-soft" onclick="quickCreateLocation('pLoc')">+ Nowe miejsce</button>
         </div>
         <button onclick="addProduct()" style="width:100%;">Zapisz w wybranym miejscu</button>
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0;">Skaner paragonu AI (klucz lokalnie w przeglądarce)</h3>
+        <h3>Skaner paragonu AI (klucz lokalnie w przeglądarce)</h3>
         <p class="item-meta">Zrób zdjęcie paragonu, wybierz plik z urządzenia lub wklej tekst paragonu.</p>
         <div class="row" style="margin-bottom:8px;">
-          <button type="button" class="secondary camera-only" id="receiptCamBtn" onclick="toggleReceiptCamera()">Zrób zdjęcie paragonu</button>
+          <button type="button" class="violet-soft camera-only" id="receiptCamBtn" onclick="toggleReceiptCamera()">Zrób zdjęcie paragonu</button>
           <input type="file" id="receiptFile" accept="image/*" onchange="handleReceiptFile(event)" />
         </div>
         <video id="receiptVideo" class="hidden" autoplay playsinline muted></video>
@@ -216,7 +358,7 @@
         <canvas id="receiptCanvas" class="hidden"></canvas>
         <textarea id="receiptText" rows="3" placeholder="Opcjonalnie wklej tekst z paragonu..." style="width:100%; margin-top:8px;"></textarea>
         <div class="row" style="margin-top:8px;">
-          <button type="button" onclick="analyzeReceiptWithAI()">Analizuj paragon przez AI</button>
+          <button type="button" class="ai-btn" onclick="analyzeReceiptWithAI()">Analizuj paragon przez AI</button>
           <span id="aiStatus" class="item-meta"></span>
         </div>
         <div id="aiParsedList" style="margin-top:10px;"></div>
@@ -225,10 +367,19 @@
 
     <section id="tab-places" class="hidden">
       <div class="card">
-        <h3 style="margin-top:0;">Dodaj miejsce (np. Strych, Piwnica, Półka)</h3>
-        <div class="row">
-          <input type="text" id="newPlaceInput" placeholder="Nazwa miejsca" onkeydown="if(event.key==='Enter') addPlaceFromInput()" />
-          <button onclick="addPlaceFromInput()">Dodaj</button>
+        <h3>Dodaj miejsce i opcjonalny podział (np. Lewo / Środek / Prawo)</h3>
+        <p class="item-meta" style="margin-top:-4px; margin-bottom:10px;">Możesz dodać samo miejsce (np. Strych) albo podzielić półkę na strefy, aby łatwiej przenosić i znajdować produkty.</p>
+        <div class="row" style="margin-bottom:8px;">
+          <input type="text" id="newPlaceInput" placeholder="Nazwa miejsca (np. Półka 1, Strych)" />
+          <input type="text" id="newZoneInput" list="zoneSuggestions" placeholder="Strefa (np. Lewo, Środek, Prawo)" onkeydown="if(event.key==='Enter') addPlaceFromInput()" />
+          <datalist id="zoneSuggestions">
+            <option value="Lewo"></option>
+            <option value="Środek"></option>
+            <option value="Prawo"></option>
+            <option value="Góra"></option>
+            <option value="Dół"></option>
+          </datalist>
+          <button class="ai-btn" onclick="addPlaceFromInput()">+ Dodaj</button>
         </div>
         <div id="placesSummary" style="margin-top:12px;"></div>
       </div>
@@ -236,7 +387,7 @@
 
     <section id="tab-settings" class="hidden">
       <div class="card">
-        <h3 style="margin-top:0;">Wspólny zapis w chmurze (bez kont w aplikacji)</h3>
+        <h3>Wspólny zapis w chmurze (bez kont w aplikacji)</h3>
         <p class="item-meta">
           Wklej adres URL wdrożenia Google Apps Script (<code>.../exec</code>). Wszystkie urządzenia używające tego samego adresu dzielą jeden wspólny zapis stanu spiżarni.
         </p>
@@ -245,25 +396,25 @@
         </div>
         <div class="row">
           <button type="button" onclick="saveCloudConfig()">Zapisz adres chmury</button>
-          <button type="button" class="secondary" onclick="syncToCloud()">Wyślij stan do chmury</button>
+          <button type="button" class="violet-soft" onclick="syncToCloud()">Wyślij stan do chmury</button>
           <button type="button" class="secondary" onclick="syncFromCloud()">Pobierz stan z chmury</button>
         </div>
         <div id="cloudStatus" class="item-meta" style="margin-top:8px;"></div>
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0;">Tryb pracy</h3>
-        <label class="row" style="margin-bottom:10px;">
-          <input type="checkbox" id="pcModeToggle" onchange="togglePcMode()" />
+        <h3>Tryb pracy</h3>
+        <label class="row" style="margin-bottom:6px; cursor:pointer;">
+          <input type="checkbox" id="pcModeToggle" onchange="togglePcMode()" style="flex:0; min-width:auto;" />
           <span><strong>Tryb PC (bez kamery)</strong> – ukrywa przyciski kamery na komputerze</span>
         </label>
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0;">Klucz API (tylko lokalnie na tym urządzeniu)</h3>
+        <h3>Klucz API (tylko lokalnie na tym urządzeniu)</h3>
         <p class="item-meta">Zapisywany w <code>localStorage</code> tego urządzenia. Nie wpisuj kluczy na stałe do udostępnianych plików.</p>
         <div class="row">
-          <input type="password" id="apiKeyInput" placeholder="Wklej klucz API" />
+          <input type="password" id="apiKeyInput" placeholder="Wklej klucz API Gemini" />
           <button onclick="saveApiKey()">Zapisz klucz</button>
           <button class="danger" onclick="clearApiKey()">Usuń</button>
         </div>
@@ -274,7 +425,7 @@
 
   <div id="moveModal" class="modal-bg hidden">
     <div class="modal">
-      <h3 style="margin-top:0;">Przenieś część ilości</h3>
+      <h3>Przenieś część ilości</h3>
       <p id="moveInfo" class="item-meta"></p>
       <div style="margin-bottom:10px;">
         <label class="item-meta">Ile przenieść?</label>
@@ -284,12 +435,12 @@
         <label class="item-meta">Dokąd przenieść?</label>
         <div class="row" style="margin-top:4px;">
           <select id="moveTarget"></select>
-          <button type="button" class="secondary" onclick="quickCreateLocation('moveTarget')">+ Nowe</button>
+          <button type="button" class="violet-soft" onclick="quickCreateLocation('moveTarget')">+ Nowe</button>
         </div>
       </div>
       <div class="row" style="justify-content:flex-end;">
         <button class="secondary" onclick="closeMoveModal()">Anuluj</button>
-        <button onclick="confirmMove()">Przenieś</button>
+        <button class="ai-btn" onclick="confirmMove()">Przenieś</button>
       </div>
     </div>
   </div>
@@ -309,15 +460,22 @@
     }
 
     const AI_MODEL = "gemini-3.5-flash-lite";
-    const DEFAULT_PLACES = ["Półka 1 (Górna)", "Półka 2 (Środkowa)", "Półka 3 (Dolna)", "Strych", "Piwnica", "Inne miejsce"];
+    const DEFAULT_PLACES = [
+      { name: "Półka 1 (Górna)", zone: "" },
+      { name: "Półka 2 (Środkowa)", zone: "Środek" },
+      { name: "Półka 3 (Dolna)", zone: "" },
+      { name: "Strych", zone: "" },
+      { name: "Piwnica", zone: "" },
+      { name: "Inne miejsce", zone: "" }
+    ];
     const DEFAULT_ITEMS = [
-      { id: 1, name: "Makaron spaghetti", category: "Produkty sypkie", location: "Półka 2 (Środkowa)", qty: 4, price: 6.50, ean: "" },
+      { id: 1, name: "Makaron spaghetti", category: "Produkty sypkie", location: "Półka 2 (Środkowa) • Środek", qty: 4, price: 6.50, ean: "" },
       { id: 2, name: "makaron spaghetti", category: "Produkty sypkie", location: "Strych", qty: 2, price: 5.99, ean: "" },
       { id: 3, name: "Mleko UHT 3,2%", category: "Napoje", location: "Półka 3 (Dolna)", qty: 6, price: 3.69, ean: "" }
     ];
 
     let items = JSON.parse(localStorage.getItem("spizarnia_local_items") || "null") || DEFAULT_ITEMS;
-    let places = JSON.parse(localStorage.getItem("spizarnia_local_places") || "null") || DEFAULT_PLACES;
+    let places = normalizePlacesArray(JSON.parse(localStorage.getItem("spizarnia_local_places") || "null") || DEFAULT_PLACES);
     let eanCache = JSON.parse(localStorage.getItem("spizarnia_local_ean") || "{}");
     let pcMode = JSON.parse(localStorage.getItem("spizarnia_local_pcmode") || "false");
     let apiKey = localStorage.getItem("spizarnia_local_apikey") || "";
@@ -332,6 +490,28 @@
     let receiptBase64 = null;
     let receiptMime = null;
 
+    function normalize(str) {
+      return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+    }
+
+    function formatLocation(name, zone = "") {
+      const n = (name || "").trim();
+      const z = (zone || "").trim();
+      if (!n) return "";
+      return z ? `${n} • ${z}` : n;
+    }
+
+    function normalizePlacesArray(rawPlaces) {
+      if (!Array.isArray(rawPlaces)) return [...DEFAULT_PLACES];
+      return rawPlaces.map(p => {
+        if (typeof p === "string") {
+          const parts = p.split(" • ");
+          return { name: parts[0].trim(), zone: (parts[1] || "").trim() };
+        }
+        return { name: (p?.name || "").trim(), zone: (p?.zone || "").trim() };
+      }).filter(p => p.name);
+    }
+
     function save() {
       localStorage.setItem("spizarnia_local_items", JSON.stringify(items));
       localStorage.setItem("spizarnia_local_places", JSON.stringify(places));
@@ -339,51 +519,149 @@
       localStorage.setItem("spizarnia_local_pcmode", JSON.stringify(pcMode));
     }
 
-    function normalize(str) {
-      return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({ items, places, eanCache }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `spizarnia-kopia-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
     }
 
-    function ensurePlace(name) {
-      const clean = (name || "").trim();
-      if (!clean) return "";
-      const found = places.find(p => normalize(p) === normalize(clean));
-      if (found) return found;
-      places.push(clean);
-      save();
-      return clean;
+    function findPlaceObj(name, zone = "") {
+      const nKey = normalize(name);
+      const zKey = normalize(zone);
+      return places.find(p => normalize(p.name) === nKey && normalize(p.zone) === zKey);
+    }
+
+    function ensurePlace(name, zone = "") {
+      const cleanName = (name || "").trim();
+      const cleanZone = (zone || "").trim();
+      if (!cleanName) return "";
+      let found = findPlaceObj(cleanName, cleanZone);
+      if (!found) {
+        found = { name: cleanName, zone: cleanZone };
+        places.push(found);
+        save();
+      }
+      return formatLocation(found.name, found.zone);
     }
 
     function syncPlaceSelects(preferredId = null, selectedVal = null) {
-      places = [...new Set([...places, ...items.map(i => i.location).filter(Boolean)])];
+      items.forEach(i => {
+        if (i.location) {
+          const parts = i.location.split(" • ");
+          const n = parts[0].trim();
+          const z = (parts[1] || "").trim();
+          if (!findPlaceObj(n, z)) {
+            places.push({ name: n, zone: z });
+          }
+        }
+      });
+
+      const formattedPlaces = [...new Set(places.map(p => formatLocation(p.name, p.zone)))];
+
       ["pLoc", "moveTarget"].forEach(id => {
         const el = document.getElementById(id);
         const prev = el.value;
-        el.innerHTML = places.map(p => `<option value="${p}">${p}</option>`).join("");
-        if (places.includes(prev)) el.value = prev;
+        el.innerHTML = formattedPlaces.map(p => `<option value="${p}">${p}</option>`).join("");
+        if (formattedPlaces.includes(prev)) el.value = prev;
       });
+
       const flt = document.getElementById("locFilter");
       const prevF = flt.value;
-      flt.innerHTML = '<option value="">Wszystkie miejsca</option>' + places.map(p => `<option value="${p}">${p}</option>`).join("");
-      if (places.includes(prevF)) flt.value = prevF;
-      if (preferredId && selectedVal && places.includes(selectedVal)) {
+      flt.innerHTML = '<option value="">Wszystkie miejsca</option>' + formattedPlaces.map(p => `<option value="${p}">${p}</option>`).join("");
+      if (formattedPlaces.includes(prevF)) flt.value = prevF;
+
+      if (preferredId && selectedVal && formattedPlaces.includes(selectedVal)) {
         document.getElementById(preferredId).value = selectedVal;
       }
     }
 
     function quickCreateLocation(selectId) {
-      const name = prompt("Wpisz nazwę nowego miejsca (np. Strych, Piwnica):");
+      const name = prompt("Wpisz nazwę miejsca (np. Półka 1, Strych):");
       if (!name || !name.trim()) return;
-      const saved = ensurePlace(name);
+      const zone = prompt("Opcjonalnie wpisz strefę (np. Lewo, Środek, Prawo) lub zostaw puste:") || "";
+      const saved = ensurePlace(name, zone);
       syncPlaceSelects(selectId, saved);
     }
 
     function addPlaceFromInput() {
-      const inp = document.getElementById("newPlaceInput");
-      if (!inp.value.trim()) return;
-      const saved = ensurePlace(inp.value);
-      inp.value = "";
+      const nameInp = document.getElementById("newPlaceInput");
+      const zoneInp = document.getElementById("newZoneInput");
+      if (!nameInp.value.trim()) return;
+      const saved = ensurePlace(nameInp.value, zoneInp.value);
+      nameInp.value = "";
+      zoneInp.value = "";
       syncPlaceSelects("pLoc", saved);
       renderPlaces();
+    }
+
+    function editPlace(index) {
+      const current = places[index];
+      if (!current) return;
+      const oldFull = formatLocation(current.name, current.zone);
+      const newName = prompt("Edytuj nazwę miejsca:", current.name);
+      if (newName === null || !newName.trim()) return;
+      const newZone = prompt("Edytuj podział/strefę (np. Lewo, Środek, Prawo lub zostaw puste):", current.zone || "");
+      if (newZone === null) return;
+
+      current.name = newName.trim();
+      current.zone = newZone.trim();
+      const newFull = formatLocation(current.name, current.zone);
+
+      items.forEach(item => {
+        if (item.location === oldFull) {
+          item.location = newFull;
+        }
+      });
+
+      save();
+      syncPlaceSelects("pLoc", newFull);
+      renderPlaces();
+      renderPantry();
+    }
+
+    function deletePlace(index) {
+      const target = places[index];
+      if (!target) return;
+      const fullName = formatLocation(target.name, target.zone);
+      const usedCount = items.filter(i => i.location === fullName).length;
+
+      if (usedCount > 0) {
+        const ok = confirm(`W lokalizacji "${fullName}" znajduje się ${usedCount} prod. Usunąć to miejsce z listy? Produkty zachowają swoją dotychczasową etykietę.`);
+        if (!ok) return;
+      }
+
+      places.splice(index, 1);
+      save();
+      syncPlaceSelects();
+      renderPlaces();
+      renderPantry();
+    }
+
+    function renderPlaces() {
+      const box = document.getElementById("placesSummary");
+      if (!box) return;
+      if (!places.length) {
+        box.innerHTML = '<p class="item-meta">Brak miejsc. Dodaj pierwsze miejsce powyżej.</p>';
+        return;
+      }
+      box.innerHTML = places.map((p, idx) => {
+        const full = formatLocation(p.name, p.zone);
+        const count = items.filter(i => i.location === full).length;
+        return `
+          <div class="item">
+            <div>
+              <div class="item-title">${p.name} ${p.zone ? `<span class="badge zone">${p.zone}</span>` : ""}</div>
+              <div class="item-meta">Pozycji w spiżarni: ${count}</div>
+            </div>
+            <div class="row">
+              <button class="violet-soft" onclick="editPlace(${idx})">Edytuj</button>
+              <button class="danger" onclick="deletePlace(${idx})">Usuń</button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function showTab(tab) {
@@ -471,7 +749,7 @@
         }
         const payload = await res.json();
         if (Array.isArray(payload.items)) items = payload.items;
-        if (Array.isArray(payload.places)) places = payload.places;
+        if (Array.isArray(payload.places)) places = normalizePlacesArray(payload.places);
         if (payload.eanCache && typeof payload.eanCache === "object") eanCache = payload.eanCache;
         save();
         renderPantry();
@@ -497,28 +775,34 @@
       syncPlaceSelects();
       const q = normalize(document.getElementById("searchInput").value);
       const locF = document.getElementById("locFilter").value;
-      const filtered = items.filter(i => (!q || normalize(i.name).includes(q) || normalize(i.location).includes(q)) && (!locF || i.location === locF));
+      const filtered = items.filter(i =>
+        (!q || normalize(i.name).includes(q) || normalize(i.location).includes(q)) &&
+        (!locF || i.location === locF)
+      );
       const totalVal = filtered.reduce((s, i) => s + i.qty * (i.price || 0), 0);
-      document.getElementById("pantryStats").textContent = `Pozycji: ${filtered.length} • Wartość: ${totalVal.toFixed(2)} zł`;
+      document.getElementById("pantryStats").textContent = `Pozycji: ${filtered.length} • Łączna wartość: ${totalVal.toFixed(2)} zł`;
       const list = document.getElementById("pantryList");
-      list.innerHTML = filtered.length ? filtered.map(i => `
+      list.innerHTML = filtered.length ? filtered.map(i => {
+        const locParts = (i.location || "").split(" • ");
+        const locBadge = locParts[1]
+          ? `<span class="badge">${locParts[0]}</span> <span class="badge zone">${locParts[1]}</span>`
+          : `<span class="badge">${i.location}</span>`;
+        return `
         <div class="item">
           <div>
             <div class="item-title">${i.name}</div>
             <div class="item-meta">
-              <span class="badge">${i.location}</span>
-              ${i.category ? `• ${i.category}` : ""}
-              • Ilość: <strong>${i.qty}</strong>
-              • Cena: ${(i.price || 0).toFixed(2)} zł
-              ${i.ean ? `• EAN: ${i.ean}` : ""}
+              ${locBadge}
+              ${i.category ? ` • ${i.category}` : ""} • Ilość: <strong>${i.qty}</strong> • Cena: ${(i.price || 0).toFixed(2)} zł
+              ${i.ean ? ` • EAN: ${i.ean}` : ""}
             </div>
           </div>
           <div class="row">
             <button class="secondary" onclick="openMoveModal(${i.id})">Przenieś</button>
             <button class="danger" onclick="deleteItem(${i.id})">Usuń</button>
           </div>
-        </div>
-      `).join("") : '<p class="item-meta">Brak produktów.</p>';
+        </div>`;
+      }).join("") : '<p class="item-meta">Brak produktów pasujących do filtra.</p>';
     }
 
     function deleteItem(id) {
@@ -584,7 +868,7 @@
           <div class="dup-box">
             <div><strong>${g[0].name}</strong> (${g.length} wpisy • razem ${total})</div>
             <div class="item-meta">${g.map(x => `${x.location} (${x.qty})`).join(", ")}</div>
-            <button style="margin-top:6px;" onclick="mergeGroup('${key}')">Połącz w jeden wpis</button>
+            <button class="ai-btn" style="margin-top:6px;" onclick="mergeGroup('${key}')">Połącz w jeden wpis</button>
           </div>
         `;
       }).join("");
@@ -640,7 +924,7 @@
           status.innerHTML = '<span class="badge warn">Przeglądarka nie obsługuje automatycznego dekodowania – wpisz kod ręcznie.</span>';
         }
       } catch (e) {
-        status.innerHTML = '<span class="badge warn">Brak dostępu do kamery lub ograniczenie kontekstu – wpisz kod ręcznie.</span>';
+        status.innerHTML = '<span class="badge warn">Brak dostępu do kamery – wpisz kod ręcznie.</span>';
       }
     }
 
@@ -688,7 +972,7 @@
           save();
           status.innerHTML = `<span class="badge ok">Znaleziono w Open Food Facts: ${name}</span>`;
         } else {
-          status.innerHTML = '<span class="badge warn">Brak w Open Food Facts – wpisz nazwę poniżej i zapisz (kod zapisze się lokalnie).</span>';
+          status.innerHTML = '<span class="badge warn">Brak w Open Food Facts – wpisz nazwę poniżej i zapisz.</span>';
         }
       } catch (e) {
         status.innerHTML = '<span class="badge warn">Błąd pobierania z Open Food Facts – wpisz nazwę ręcznie.</span>';
@@ -701,7 +985,7 @@
       const category = document.getElementById("pCategory").value.trim() || "Inne";
       const qty = parseFloat(document.getElementById("pQty").value) || 1;
       const price = parseFloat(document.getElementById("pPrice").value) || 0;
-      const location = ensurePlace(document.getElementById("pLoc").value);
+      const location = document.getElementById("pLoc").value || "Inne miejsce";
       const ean = document.getElementById("eanInput").value.trim();
       if (ean) eanCache[ean] = { name, category };
       items.push({ id: Date.now(), name, category, location, qty, price, ean });
@@ -767,111 +1051,70 @@
       if (data.candidates?.[0]?.content?.parts) {
         return data.candidates[0].content.parts.map(p => p.text || "").join("");
       }
-      if (Array.isArray(data.outputs)) {
-        return data.outputs.map(o => o.text || o.content || "").join("");
-      }
-      return data.text || "";
+      return "";
     }
 
     async function analyzeReceiptWithAI() {
-      const text = document.getElementById("receiptText").value.trim();
       const status = document.getElementById("aiStatus");
+      const list = document.getElementById("aiParsedList");
+      const textInput = document.getElementById("receiptText").value.trim();
+
       if (!apiKey) {
         status.innerHTML = '<span class="badge warn">Najpierw zapisz klucz API w zakładce Chmura / Opcje.</span>';
         return;
       }
-      if (!text && !receiptBase64) {
-        status.innerHTML = '<span class="badge warn">Zrób zdjęcie, wybierz plik albo wpisz tekst paragonu.</span>';
+      if (!receiptBase64 && !textInput) {
+        status.innerHTML = '<span class="badge warn">Zrób zdjęcie, wybierz plik albo wklej tekst paragonu.</span>';
         return;
       }
-      status.textContent = `Analizuję paragon przez ${AI_MODEL}...`;
+
+      status.textContent = "Analizuję paragon przez AI...";
+      list.innerHTML = "";
+
       const parts = [{
-        text: 'Wyodrębnij pozycje spożywcze z paragonu jako czysty JSON (tablica obiektów: [{"name":"...","qty":1,"price":0}]). Bez markdown.'
+        text: `Wyodrębnij produkty spożywcze z tego paragonu i zwróć WYŁĄCZNIE poprawną tablicę JSON (bez markdowna, bez dodatkowego tekstu) w formacie: [{"name":"Nazwa","qty":1,"price":5.99,"category":"Kategoria"}]. Jeśli jest tekst poniżej, użyj go:\n${textInput}`
       }];
-      if (text) parts.push({ text });
       if (receiptBase64) {
-        parts.push({ inline_data: { mime_type: receiptMime, data: receiptBase64 } });
+        parts.push({ inline_data: { mime_type: receiptMime || "image/jpeg", data: receiptBase64 } });
       }
+
       try {
-        const resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts }] })
-          }
-        );
-        const data = await resp.json();
-        if (!resp.ok) {
-          status.innerHTML = `<span class="badge warn">Błąd API: ${data.error?.message || resp.status}</span>`;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts }] })
+        });
+        const data = await res.json();
+        const raw = extractTextFromResponse(data).replace(/```json|```/g, "").trim();
+        const parsed = JSON.parse(raw);
+
+        if (!Array.isArray(parsed) || !parsed.length) {
+          status.innerHTML = '<span class="badge warn">Nie znaleziono produktów na paragonie.</span>';
           return;
         }
-        const raw = extractTextFromResponse(data);
-        const clean = raw.replace(/```json|```/g, "").trim();
-        const parsed = JSON.parse(clean);
-        status.innerHTML = `<span class="badge ok">Rozpoznano ${parsed.length} pozycji</span>`;
-        window._lastReceiptParsed = parsed;
-        document.getElementById("aiParsedList").innerHTML = parsed.map((p, idx) => `
-          <div class="item">
-            <div><strong>${p.name}</strong> • Ilość: ${p.qty || 1} • Cena: ${(p.price || 0).toFixed(2)} zł</div>
-            <button type="button" class="secondary" onclick="addParsedReceiptItem(${idx})">Dodaj do miejsca</button>
-          </div>
-        `).join("");
-      } catch (err) {
-        status.innerHTML = '<span class="badge warn">Nie udało się odczytać odpowiedzi AI.</span>';
+
+        const defaultLoc = document.getElementById("pLoc").value || "Inne miejsce";
+        parsed.forEach(p => {
+          items.push({
+            id: Date.now() + Math.floor(Math.random() * 10000),
+            name: String(p.name || "Produkt").trim(),
+            category: String(p.category || "Inne").trim(),
+            location: defaultLoc,
+            qty: Number(p.qty) || 1,
+            price: Number(p.price) || 0,
+            ean: ""
+          });
+        });
+        save();
+        status.innerHTML = `<span class="badge ok">Dodano ${parsed.length} pozycji do: ${defaultLoc}</span>`;
+        list.innerHTML = parsed.map(p => `<div class="badge" style="margin:2px;">${p.name} (${p.qty || 1} szt.)</div>`).join(" ");
+        renderPantry();
+      } catch (e) {
+        status.innerHTML = '<span class="badge warn">Błąd analizy AI. Sprawdź klucz API i jakość zdjęcia.</span>';
       }
-    }
-
-    function addParsedReceiptItem(idx) {
-      const p = (window._lastReceiptParsed || [])[idx];
-      if (!p) return;
-      const loc = ensurePlace(document.getElementById("pLoc").value || places[0] || "Spiżarnia");
-      items.push({
-        id: Date.now() + idx,
-        name: p.name,
-        category: "Z paragonu",
-        location: loc,
-        qty: Number(p.qty) || 1,
-        price: Number(p.price) || 0,
-        ean: ""
-      });
-      save();
-      renderPantry();
-    }
-
-    function renderPlaces() {
-      syncPlaceSelects();
-      const map = {};
-      places.forEach(p => { map[p] = { count: 0, qty: 0, val: 0 }; });
-      items.forEach(i => {
-        if (!map[i.location]) map[i.location] = { count: 0, qty: 0, val: 0 };
-        map[i.location].count++;
-        map[i.location].qty += i.qty;
-        map[i.location].val += i.qty * (i.price || 0);
-      });
-      document.getElementById("placesSummary").innerHTML = Object.entries(map).map(([loc, s]) => `
-        <div class="item">
-          <div>
-            <div class="item-title">${loc}</div>
-            <div class="item-meta">Pozycji: ${s.count} • Ilość: ${s.qty.toFixed(1)} • Wartość: ${s.val.toFixed(2)} zł</div>
-          </div>
-          <button class="secondary" onclick="document.getElementById('locFilter').value='${loc.replace(/'/g, "\\'")}'; showTab('pantry');">Pokaż</button>
-        </div>
-      `).join("");
-    }
-
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify({ items, places, eanCache }, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "spizarnia_kopia.json";
-      a.click();
-      URL.revokeObjectURL(url);
     }
 
     applyPcMode();
-    syncPlaceSelects();
     renderPantry();
   </script>
 </body>
